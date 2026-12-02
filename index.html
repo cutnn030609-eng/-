@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHITE TOWER // 白塔個人終端</title>
+  <!-- 載入科幻軍用等寬字體與繁體中文字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"Share Tech Mono"', '"JetBrains Mono"', 'monospace'],
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#05080e',
+            panel: '#0a101a',
+            cyanHud: '#00e5ff',
+            greenHud: '#00ff9d',
+            amberHud: '#ffb020',
+            crimsonHud: '#ff2a4b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 核心視覺變數：黑曜冷青與動態警報切換 */
+    :root {
+      --accent: #00e5ff;
+      --accent-dim: rgba(0, 229, 255, 0.28);
+      --accent-glow: rgba(0, 229, 255, 0.16);
+      --bg-base: #05080e;
+      --bg-panel: rgba(10, 16, 26, 0.86);
+      --text-main: #e2f1f8;
+      --text-muted: #7c98ad;
+    }
+
+    /* 紅區預警覆寫樣式 */
+    body.red-alert {
+      --accent: #ff2a4b;
+      --accent-dim: rgba(255, 42, 75, 0.48);
+      --accent-glow: rgba(255, 42, 75, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 戰術網格背景 */
+    .tactical-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    body.red-alert .tactical-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 75, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 42, 75, 0.06) 1px, transparent 1px);
+    }
+
+    /* 微弱掃描線 */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.45;
+    }
+
+    /* 紅區螢幕邊緣脈動暈光 */
+    .alert-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      box-shadow: inset 0 0 70px rgba(255, 42, 75, 0.45), inset 0 0 18px rgba(255, 42, 75, 0.6);
+    }
+
+    body.red-alert .alert-vignette {
+      opacity: 1;
+      animation: vignettePulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes vignettePulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* HUD 面板與發光角標 */
+    .hud-panel {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-dim);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.55), inset 0 0 18px var(--accent-glow);
+      backdrop-filter: blur(8px);
+      border-radius: 6px;
+    }
+
+    .hud-panel::before,
+    .hud-panel::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      pointer-events: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .hud-panel::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+      border-top-left-radius: 4px;
+    }
+
+    .hud-panel::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+      border-bottom-right-radius: 4px;
+    }
+
+    /* 警報閃爍橫幅 */
+    @keyframes alertBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .blink-alert {
+      animation: alertBlink 0.9s linear infinite;
+    }
+
+    /* 脈動狀態點 */
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    .pulse-dot {
+      animation: dotPulse 1.8s ease-in-out infinite;
+    }
+
+    /* 進度條分段紋理 */
+    .bar-track {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    /* 分頁切換按鈕 */
+    .tab-btn {
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+    }
+    .tab-btn.active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    body.red-alert .tab-btn.active {
+      background: rgba(255, 42, 75, 0.18);
+    }
+
+    /* 戰術按鈕 */
+    .tac-btn {
+      transition: all 0.2s ease;
+      border: 1px solid var(--accent-dim);
+      background: rgba(0, 229, 255, 0.06);
+    }
+    .tac-btn:hover {
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.16);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+    .tac-btn:active {
+      transform: translateY(0);
+    }
+    body.red-alert .tac-btn {
+      background: rgba(255, 42, 75, 0.08);
+    }
+    body.red-alert .tac-btn:hover {
+      background: rgba(255, 42, 75, 0.2);
+    }
+
+    /* 波形畫布容器 */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.06), rgba(5, 8, 14, 0.92));
+      border: 1px solid var(--accent-dim);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    body.red-alert .canvas-wrap {
+      background: radial-gradient(circle at 50% 50%, rgba(255, 42, 75, 0.1), rgba(5, 8, 14, 0.94));
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+  <!-- 背景戰術網格、掃描線與紅區邊緣暈光 -->
+  <div class="tactical-grid"></div>
+  <div class="scanlines"></div>
+  <div class="alert-vignette"></div>
+
+  <!-- 主容器 -->
+  <main class="relative z-10 max-w-4xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
+
+    <!-- 紅區預警橫幅 (高危時顯示) -->
+    <div id="criticalBanner" class="hidden rounded-md border border-crimsonHud bg-crimsonHud/15 px-4 py-2.5 flex items-center justify-between gap-2 shadow-[0_0_20px_rgba(255,42,75,0.3)]">
+      <div class="flex items-center gap-2.5 text-crimsonHud font-mono text-xs sm:text-sm font-bold tracking-wider blink-alert">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-crimsonHud shadow-[0_0_8px_#ff2a4b]"></span>
+        <span>CRITICAL ALERT // 精神過載警告 — 建議立即執行疏導或注射抑制劑</span>
+      </div>
+      <span class="font-mono text-[11px] text-rose-200/80 hidden sm:inline">CODE: RED-9</span>
+    </div>
+
+    <!-- 頂部戰術標題列 -->
+    <header class="hud-panel px-4 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 左側標題與同步狀態 -->
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-block w-2 h-5 rounded-sm bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]"></span>
+            <h1 class="font-mono text-base sm:text-lg font-bold tracking-widest text-white">
+              WHITE TOWER <span class="text-[var(--accent)]">//</span> 個人終端
+            </h1>
+            <span id="liveSyncBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/50 text-cyanHud tracking-wider">
+              LIVE SYNC // 劇情數據已同步
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+            <span class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-greenHud pulse-dot"></span>
+              SIGNAL: ENCRYPTED
+            </span>
+            <span>|</span>
+            <span id="clockDisplay">00:00:00</span>
+          </div>
+        </div>
+
+        <!-- 右側總狀態與模擬測試開關 -->
+        <div class="flex items-center gap-2">
+          <div id="overallStatusPill" class="px-2.5 py-1 rounded text-xs font-mono font-semibold border flex items-center gap-1.5">
+            <!-- JS 動態填入 -->
+          </div>
+          <button id="toggleSimBtn" type="button" class="tac-btn px-2.5 py-1.5 rounded text-xs font-mono text-cyan-100 flex items-center gap-1 cursor-pointer">
+            <span>⚙</span>
+            <span>模擬測試</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 可收合的模擬測試工具列 -->
+      <div id="simToolbar" class="hidden mt-3.5 pt-3 border-t border-white/10 space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-mono text-slate-400 mr-1">生醫情境：</span>
+          <button type="button" data-bio="rain" class="sim-bio-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">雨夜待機 (黃燈)</button>
+          <button type="button" data-bio="overload" class="sim-bio-btn tac-btn px-2.5 py-1 rounded text-xs text-rose-300 border-crimsonHud/40 cursor-pointer">汙染過載 (紅區預警)</button>
+          <button type="button" data-bio="calm" class="sim-bio-btn tac-btn px-2.5 py-1 rounded text-xs text-emerald-300 border-greenHud/40 cursor-pointer">深層疏導後 (綠燈平穩)</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-mono text-slate-400 mr-1">通訊類型：</span>
+          <button type="button" data-comm="mission" class="sim-comm-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">緊急任務 (#WT-4092)</button>
+          <button type="button" data-comm="training" class="sim-comm-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">日常訓練 (#TR-108)</button>
+          <button type="button" data-comm="checkup" class="sim-comm-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">定期檢測 (#MD-042)</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 雙分頁戰術切換列 -->
+    <nav class="grid grid-cols-2 gap-2.5 p-1.5 rounded-lg bg-panel/80 border border-white/10">
+      <button id="tabMonitorBtn" type="button" class="tab-btn active py-2.5 px-3 rounded-md font-mono text-sm font-semibold tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+        <span>📡</span>
+        <span>數值監控</span>
+      </button>
+      <button id="tabCommBtn" type="button" class="tab-btn py-2.5 px-3 rounded-md font-mono text-sm font-semibold tracking-wide text-slate-300 flex items-center justify-center gap-2 cursor-pointer">
+        <span>📟</span>
+        <span>通訊終端</span>
+        <span id="commBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[var(--accent)] text-obsidian shadow-[0_0_8px_var(--accent)]">1</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 分頁一：數值監控 ==================== -->
+    <section id="panelMonitor" class="space-y-4">
+
+      <!-- 即時雙波形示波器 + 連結同步率 -->
+      <div class="hud-panel p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+          <span class="tracking-wider text-[var(--accent)]">NEURAL &amp; BIOMETRIC OSCILLOSCOPE</span>
+          <span id="waveRateLabel">LIVE 60Hz</span>
+        </div>
+
+        <!-- 動態雙波形 Canvas -->
+        <div class="canvas-wrap">
+          <canvas id="waveCanvas" class="w-full h-full block"></canvas>
+          <!-- 畫布內圖例 -->
+          <div class="absolute top-2.5 left-3 flex flex-wrap items-center gap-3 text-[11px] font-mono bg-obsidian/70 px-2.5 py-1 rounded border border-white/10">
+            <span class="flex items-center gap-1.5">
+              <span id="legendSentinelDot" class="w-2.5 h-1 rounded-full bg-amberHud"></span>
+              <span class="text-slate-200">哨兵神經脈衝波</span>
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-1 rounded-full bg-cyanHud"></span>
+              <span class="text-slate-200">嚮導精神共鳴波</span>
+            </span>
+          </div>
+          <div id="waveAlertTag" class="hidden absolute top-2.5 right-3 text-[10px] font-mono px-2 py-0.5 rounded bg-crimsonHud/25 border border-crimsonHud text-crimsonHud blink-alert">
+            WAVE INSTABILITY
+          </div>
+        </div>
+
+        <!-- 連結同步率條 -->
+        <div class="pt-1 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-slate-400">LINK SYNC // 連結同步率</span>
+              <span id="bondStatusBadge" class="text-[11px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-cyan-200">未結合搭檔</span>
+            </div>
+            <span id="syncRateValue" class="font-mono font-bold text-sm text-[var(--accent)]">68%</span>
+          </div>
+          <div class="bar-track h-2.5 rounded-full">
+            <div id="syncRateBar" class="bar-fill rounded-full bg-cyanHud" style="width: 68%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 雙人狀態卡片 (桌機雙欄 / 手機單欄) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 角色 A 卡片 -->
+        <article id="cardA" class="hud-panel p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="nameA" class="text-lg font-bold text-white tracking-wide">霽初</h2>
+                <span id="roleA" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/40 text-cyanHud">S級嚮導</span>
+              </div>
+              <p class="text-[11px] font-mono text-slate-400 mt-0.5">UNIT-A // BIOMETRIC FEED</p>
+            </div>
+            <span id="statusLedA" class="text-xs font-mono px-2 py-0.5 rounded border">🟢 正常</span>
+          </div>
+
+          <!-- 精神穩定度 -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">精神穩定度</span>
+              <span id="stabValA" class="font-mono font-bold">92%</span>
+            </div>
+            <div class="bar-track h-2 rounded-full">
+              <div id="stabBarA" class="bar-fill rounded-full" style="width: 92%;"></div>
+            </div>
+          </div>
+
+          <!-- 精神力餘量 / 狂躁度 -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span id="energyLabelA" class="text-slate-300">精神力餘量</span>
+              <span id="energyValA" class="font-mono font-bold">95%</span>
+            </div>
+            <div class="bar-track h-2 rounded-full">
+              <div id="energyBarA" class="bar-fill rounded-full" style="width: 95%;"></div>
+            </div>
+          </div>
+
+          <!-- 心率與體溫數位方塊 -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+              <div class="text-[10px] font-mono text-slate-400">HEART RATE // 心率</div>
+              <div class="font-mono text-base font-bold text-white mt-0.5">
+                <span id="hrValA">72</span> <span class="text-xs font-normal text-slate-400">bpm</span>
+              </div>
+            </div>
+            <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+              <div class="text-[10px] font-mono text-slate-400">BODY TEMP // 體溫</div>
+              <div class="font-mono text-base font-bold text-white mt-0.5">
+                <span id="tempValA">36.4</span> <span class="text-xs font-normal text-slate-400">°C</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 精神體動態 -->
+          <div class="rounded bg-obsidian/65 border border-white/10 px-3 py-2.5 flex items-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyanHud mt-1.5 shrink-0 pulse-dot"></span>
+            <div class="text-xs leading-relaxed">
+              <span class="font-mono text-[10px] text-slate-400 block">SPIRIT GUIDE // 精神體動態</span>
+              <span id="spiritA" class="text-slate-200">海月水母：肩側緩慢浮游，觸鬚微亮</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 角色 B 卡片 -->
+        <article id="cardB" class="hud-panel p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="nameB" class="text-lg font-bold text-white tracking-wide">晏聿</h2>
+                <span id="roleB" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/40 text-cyanHud">S級哨兵</span>
+              </div>
+              <p class="text-[11px] font-mono text-slate-400 mt-0.5">UNIT-B // BIOMETRIC FEED</p>
+            </div>
+            <span id="statusLedB" class="text-xs font-mono px-2 py-0.5 rounded border">🟡 注意</span>
+          </div>
+
+          <!-- 精神穩定度 -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">精神穩定度</span>
+              <span id="stabValB" class="font-mono font-bold">71%</span>
+            </div>
+            <div class="bar-track h-2 rounded-full">
+              <div id="stabBarB" class="bar-fill rounded-full" style="width: 71%;"></div>
+            </div>
+          </div>
+
+          <!-- 狂躁度 / 精神力餘量 -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span id="energyLabelB" class="text-slate-300">狂躁度</span>
+              <span id="energyValB" class="font-mono font-bold">31%</span>
+            </div>
+            <div class="bar-track h-2 rounded-full">
+              <div id="energyBarB" class="bar-fill rounded-full" style="width: 31%;"></div>
+            </div>
+          </div>
+
+          <!-- 心率與體溫數位方塊 -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+              <div class="text-[10px] font-mono text-slate-400">HEART RATE // 心率</div>
+              <div class="font-mono text-base font-bold text-white mt-0.5">
+                <span id="hrValB">94</span> <span class="text-xs font-normal text-slate-400">bpm</span>
+              </div>
+            </div>
+            <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+              <div class="text-[10px] font-mono text-slate-400">BODY TEMP // 體溫</div>
+              <div class="font-mono text-base font-bold text-white mt-0.5">
+                <span id="tempValB">37.2</span> <span class="text-xs font-normal text-slate-400">°C</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 精神體動態 -->
+          <div class="rounded bg-obsidian/65 border border-white/10 px-3 py-2.5 flex items-start gap-2">
+            <span id="spiritDotB" class="w-2 h-2 rounded-full bg-amberHud mt-1.5 shrink-0 pulse-dot"></span>
+            <div class="text-xs leading-relaxed">
+              <span class="font-mono text-[10px] text-slate-400 block">SPIRIT GUIDE // 精神體動態</span>
+              <span id="spiritB" class="text-slate-200">黑豹：半顯化，擅自伏於搭檔膝側討安撫</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 快捷 RP 指令複製列 -->
+      <div class="hud-panel p-3.5 space-y-2.5">
+        <div class="text-[11px] font-mono text-slate-400 tracking-wider">QUICK RP ACTION // 點擊複製指令貼回劇情對話</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="copyGuideBtn" class="tac-btn py-2.5 px-3 rounded text-xs font-medium text-cyan-100 cursor-pointer text-center">
+            複製：進行表層疏導
+          </button>
+          <button type="button" id="copyInhibitorBtn" class="tac-btn py-2.5 px-3 rounded text-xs font-medium text-cyan-100 cursor-pointer text-center">
+            複製：使用抑制劑
+          </button>
+          <button type="button" id="copyCheckBtn" class="tac-btn py-2.5 px-3 rounded text-xs font-medium text-cyan-100 cursor-pointer text-center">
+            複製：核對監控狀態
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁二：白塔通訊終端 ==================== -->
+    <section id="panelComm" class="hidden space-y-4">
+      <!-- 分類標題條 -->
+      <div id="commCategoryStrip" class="rounded-md px-4 py-2.5 border font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between">
+        <span id="commCategoryText">🚨 緊急任務派發 // MISSION DISPATCH</span>
+        <span id="commSignedBadge" class="text-[11px] px-2.5 py-0.5 rounded border border-amberHud/50 bg-amberHud/15 text-amberHud">待確認</span>
+      </div>
+
+      <!-- 加密通訊文件主卡 -->
+      <div class="hud-panel p-4 sm:p-5 space-y-4">
+        <!-- 編號、等級、來源網格 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+            <div class="text-[10px] font-mono text-slate-400">DISPATCH ID // 編號</div>
+            <div id="commId" class="font-mono text-sm font-bold text-[var(--accent)] mt-0.5">#WT-4092</div>
+          </div>
+          <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+            <div class="text-[10px] font-mono text-slate-400">PRIORITY // 等級性質</div>
+            <div id="commLevel" class="font-mono text-sm font-bold text-white mt-0.5">A級</div>
+          </div>
+          <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+            <div class="text-[10px] font-mono text-slate-400">SOURCE // 發訊來源</div>
+            <div id="commFrom" class="text-xs sm:text-sm font-medium text-slate-200 mt-0.5 truncate">白塔第三作戰調度室</div>
+          </div>
+        </div>
+
+        <!-- 標題 -->
+        <div class="border-l-2 border-[var(--accent)] pl-3">
+          <div class="text-[10px] font-mono text-slate-400">SUBJECT // 通訊主旨</div>
+          <h2 id="commTitle" class="text-base sm:text-lg font-bold text-white mt-0.5">城西舊地鐵換乘站異常波動清場</h2>
+        </div>
+
+        <!-- 可解密通訊訊息框 -->
+        <div class="rounded-md bg-obsidian/85 border border-[var(--accent-dim)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono text-[var(--accent)] flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] pulse-dot"></span>
+              DECRYPTED TRANSMISSION // 加密訊息內容
+            </span>
+            <button id="replayDecryptBtn" type="button" class="text-[11px] font-mono text-slate-300 hover:text-[var(--accent)] px-2 py-0.5 rounded border border-white/10 hover:border-[var(--accent-dim)] transition cursor-pointer">
+              ↻ 重播解密
+            </button>
+          </div>
+          <p id="commMsg" class="text-sm leading-relaxed text-slate-100 font-sans min-h-[3.5rem]"></p>
+        </div>
+
+        <!-- 結構化戰術資訊區塊 -->
+        <div class="space-y-2.5 text-sm">
+          <div class="rounded bg-obsidian/65 border border-white/10 p-3">
+            <div class="text-[11px] font-mono text-slate-400 mb-1">LOCATION &amp; INTERFERENCE // 地點與環境干擾</div>
+            <div id="commLoc" class="text-slate-200 leading-relaxed"></div>
+          </div>
+          <div class="rounded bg-obsidian/65 border border-white/10 p-3">
+            <div class="text-[11px] font-mono text-slate-400 mb-1">OBJECTIVE // 目標與內容</div>
+            <div id="commObj" class="text-slate-200 leading-relaxed"></div>
+          </div>
+          <div class="rounded bg-obsidian/65 border border-white/10 p-3">
+            <div class="text-[11px] font-mono text-slate-400 mb-1">GEAR &amp; TACTICAL NOTE // 配發與備註</div>
+            <div id="commNote" class="text-slate-200 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- 互動回覆與複製按鈕列 -->
+        <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btnSignCopy" type="button" class="py-2.5 px-3 rounded font-medium text-xs sm:text-sm bg-[var(--accent)] text-obsidian font-bold shadow-[0_0_16px_var(--accent-glow)] hover:brightness-110 transition cursor-pointer">
+            ✓ 簽收並複製回覆
+          </button>
+          <button id="btnDelayCopy" type="button" class="tac-btn py-2.5 px-3 rounded font-medium text-xs sm:text-sm text-cyan-100 cursor-pointer">
+            ⏳ 申請延後 / 報備狀態
+          </button>
+          <button id="btnRefreshComm" type="button" class="tac-btn py-2.5 px-3 rounded font-medium text-xs sm:text-sm text-cyan-100 cursor-pointer">
+            📡 刷新白塔頻道
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頁尾識別 -->
+    <footer class="text-center font-mono text-[10px] text-slate-500 pt-1 pb-4 tracking-widest">
+      WHITE TOWER TACTICAL OS v3.4 // SENTINEL-GUIDE LINK TERMINAL
+    </footer>
+  </main>
+
+  <!-- 科幻風格 Toast 提示訊息 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-md bg-obsidian/95 border border-[var(--accent)] text-cyan-100 font-mono text-xs shadow-[0_0_20px_var(--accent-glow)] flex items-center gap-2 whitespace-nowrap">
+      <span class="text-greenHud font-bold">✓</span>
+      <span id="toastText">指令已複製，可直接貼回劇情對話</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 預設資料與狀態管理
+    // =========================================================================
+    const DEFAULT_STATE = {
+      a: "霽初",
+      ar: "S級嚮導",
+      as: 92,
+      ae: 95,
+      ah: 72,
+      at: 36.4,
+      ag: "海月水母：肩側緩慢浮游，觸鬚微亮",
+      b: "晏聿",
+      br: "S級哨兵",
+      bs: 71,
+      be: 31,
+      bh: 94,
+      bt: 37.2,
+      bg: "黑豹：半顯化，擅自伏於搭檔膝側討安撫",
+      sy: 68,
+      st: "未結合搭檔",
+      ct: "mission",
+      cid: "WT-4092",
+      clv: "A級",
+      cfr: "白塔第三作戰調度室",
+      ctl: "城西舊地鐵換乘站異常波動清場",
+      cmsg: "滋——收到請立刻回覆。城西舊地鐵換乘站剛測到異常高頻精神波動，上一組外勤哨兵已失聯十二分鐘，現場干擾極強，需要高契合度搭檔立刻接手清場。",
+      cloc: "城西廢棄地鐵四號線｜潮濕密閉＋高頻電流雜音＋中度精神汙染",
+      cobj: "進入地下二層定位並帶回失聯外勤小組，同時封鎖異常精神汙染源頭。",
+      cnote: "配發強效抑制劑 x2、降噪耳塞 x1；出發前建議執行三分鐘表層疏導，全程保持十公尺內精神連結。",
+      tab: "monitor"
+    };
+
+    let state = { ...DEFAULT_STATE };
+    let commSigned = false;
+    let decryptTimer = null;
+    let toastTimer = null;
+
+    // 判斷是否為哨兵角色
+    function isSentinelRole(roleStr) {
+      return /哨兵|sentinel/i.test(String(roleStr || ""));
+    }
+
+    // 數值區間限制
+    function clamp(num, min, max) {
+      const n = Number(num);
+      if (Number.isNaN(n)) return min;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    // 解析網址參數並將底線轉為空白
+    function parseUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const keys = Object.keys(DEFAULT_STATE);
+      let hasAnyParam = false;
+
+      keys.forEach((key) => {
+        if (params.has(key)) {
+          hasAnyParam = true;
+          const raw = params.get(key);
+          if (["as", "ae", "ah", "bs", "be", "bh", "sy"].includes(key)) {
+            state[key] = clamp(parseFloat(raw), 0, key.endsWith("h") ? 220 : 100);
+          } else if (["at", "bt"].includes(key)) {
+            state[key] = clamp(parseFloat(raw), 34.0, 42.0).toFixed(1);
+          } else {
+            state[key] = String(raw).replace(/_/g, " ");
+          }
+        }
+      });
+
+      if (hasAnyParam) {
+        document.getElementById("liveSyncBadge").classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 2. 預警狀態計算與 UI 渲染
+    // =========================================================================
+    function getUnitSeverity(stab, energyVal, isSentinel) {
+      if (stab < 50 || (isSentinel && energyVal >= 70)) return "danger";
+      if (stab < 75 || (isSentinel && energyVal >= 50) || (!isSentinel && energyVal < 35)) return "caution";
+      return "normal";
+    }
+
+    function applyBarStyle(el, severity) {
+      el.classList.remove("bg-greenHud", "bg-cyanHud", "bg-amberHud", "bg-crimsonHud");
+      if (severity === "danger") el.classList.add("bg-crimsonHud");
+      else if (severity === "caution") el.classList.add("bg-amberHud");
+      else el.classList.add("bg-cyanHud");
+    }
+
+    function applyLedStyle(el, severity) {
+      if (severity === "danger") {
+        el.textContent = "🔴 高危";
+        el.className = "text-xs font-mono px-2 py-0.5 rounded border border-crimsonHud/60 bg-crimsonHud/15 text-crimsonHud blink-alert";
+      } else if (severity === "caution") {
+        el.textContent = "🟡 注意";
+        el.className = "text-xs font-mono px-2 py-0.5 rounded border border-amberHud/60 bg-amberHud/15 text-amberHud";
+      } else {
+        el.textContent = "🟢 正常";
+        el.className = "text-xs font-mono px-2 py-0.5 rounded border border-greenHud/50 bg-greenHud/15 text-greenHud";
+      }
+    }
+
+    function renderMonitor() {
+      const aIsSent = isSentinelRole(state.ar);
+      const bIsSent = isSentinelRole(state.br);
+
+      const sevA = getUnitSeverity(state.as, state.ae, aIsSent);
+      const sevB = getUnitSeverity(state.bs, state.be, bIsSent);
+
+      // 判定整體狀態與紅區預警
+      const isRedAlert = sevA === "danger" || sevB === "danger";
+      const isCaution = !isRedAlert && (sevA === "caution" || sevB === "caution");
+
+      document.body.classList.toggle("red-alert", isRedAlert);
+      document.getElementById("criticalBanner").classList.toggle("hidden", !isRedAlert);
+      document.getElementById("waveAlertTag").classList.toggle("hidden", !isRedAlert);
+
+      // 頂部總狀態膠囊
+      const pill = document.getElementById("overallStatusPill");
+      if (isRedAlert) {
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-crimsonHud blink-alert"></span><span>RED ALERT</span>`;
+        pill.className = "px-2.5 py-1 rounded text-xs font-mono font-semibold border border-crimsonHud bg-crimsonHud/15 text-crimsonHud flex items-center gap-1.5";
+      } else if (isCaution) {
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amberHud"></span><span>CAUTION</span>`;
+        pill.className = "px-2.5 py-1 rounded text-xs font-mono font-semibold border border-amberHud/60 bg-amberHud/15 text-amberHud flex items-center gap-1.5";
+      } else {
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-greenHud"></span><span>NOMINAL</span>`;
+        pill.className = "px-2.5 py-1 rounded text-xs font-mono font-semibold border border-greenHud/50 bg-greenHud/15 text-greenHud flex items-center gap-1.5";
+      }
+
+      // 連結同步率
+      document.getElementById("bondStatusBadge").textContent = state.st;
+      document.getElementById("syncRateValue").textContent = `${state.sy}%`;
+      const syncBar = document.getElementById("syncRateBar");
+      syncBar.style.width = `${state.sy}%`;
+      syncBar.className = `bar-fill rounded-full ${isRedAlert ? "bg-crimsonHud" : "bg-cyanHud"}`;
+
+      // 角色 A 渲染
+      document.getElementById("nameA").textContent = state.a;
+      document.getElementById("roleA").textContent = state.ar;
+      document.getElementById("stabValA").textContent = `${state.as}%`;
+      document.getElementById("stabBarA").style.width = `${state.as}%`;
+      applyBarStyle(document.getElementById("stabBarA"), state.as < 50 ? "danger" : state.as < 75 ? "caution" : "normal");
+
+      document.getElementById("energyLabelA").textContent = aIsSent ? "狂躁度" : "精神力餘量";
+      document.getElementById("energyValA").textContent = `${state.ae}%`;
+      document.getElementById("energyBarA").style.width = `${state.ae}%`;
+      const eSevA = aIsSent ? (state.ae >= 70 ? "danger" : state.ae >= 50 ? "caution" : "normal") : (state.ae < 25 ? "danger" : state.ae < 45 ? "caution" : "normal");
+      applyBarStyle(document.getElementById("energyBarA"), eSevA);
+
+      document.getElementById("hrValA").textContent = state.ah;
+      document.getElementById("tempValA").textContent = Number(state.at).toFixed(1);
+      document.getElementById("spiritA").textContent = state.ag;
+      applyLedStyle(document.getElementById("statusLedA"), sevA);
+
+      // 角色 B 渲染
+      document.getElementById("nameB").textContent = state.b;
+      document.getElementById("roleB").textContent = state.br;
+      document.getElementById("stabValB").textContent = `${state.bs}%`;
+      document.getElementById("stabBarB").style.width = `${state.bs}%`;
+      applyBarStyle(document.getElementById("stabBarB"), state.bs < 50 ? "danger" : state.bs < 75 ? "caution" : "normal");
+
+      document.getElementById("energyLabelB").textContent = bIsSent ? "狂躁度" : "精神力餘量";
+      document.getElementById("energyValB").textContent = `${state.be}%`;
+      document.getElementById("energyBarB").style.width = `${state.be}%`;
+      const eSevB = bIsSent ? (state.be >= 70 ? "danger" : state.be >= 50 ? "caution" : "normal") : (state.be < 25 ? "danger" : state.be < 45 ? "caution" : "normal");
+      applyBarStyle(document.getElementById("energyBarB"), eSevB);
+
+      document.getElementById("hrValB").textContent = state.bh;
+      document.getElementById("tempValB").textContent = Number(state.bt).toFixed(1);
+      document.getElementById("spiritB").textContent = state.bg;
+      applyLedStyle(document.getElementById("statusLedB"), sevB);
+
+      // 更新波形圖例顏色
+      const dot = document.getElementById("legendSentinelDot");
+      const spiritDotB = document.getElementById("spiritDotB");
+      dot.className = `w-2.5 h-1 rounded-full ${isRedAlert ? "bg-crimsonHud" : sevB === "caution" ? "bg-amberHud" : "bg-greenHud"}`;
+      spiritDotB.className = `w-2 h-2 rounded-full mt-1.5 shrink-0 pulse-dot ${sevB === "danger" ? "bg-crimsonHud" : sevB === "caution" ? "bg-amberHud" : "bg-cyanHud"}`;
+    }
+
+    // =========================================================================
+    // 3. 通訊終端渲染與解密特效
+    // =========================================================================
+    function renderComm(playDecrypt = false) {
+      const strip = document.getElementById("commCategoryStrip");
+      const catText = document.getElementById("commCategoryText");
+
+      if (state.ct === "training") {
+        catText.textContent = "🎯 日常訓練排程 // TACTICAL TRAINING";
+        strip.className = "rounded-md px-4 py-2.5 border border-cyanHud/50 bg-cyanHud/10 text-cyanHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between";
+      } else if (state.ct === "checkup") {
+        catText.textContent = "🩺 定期檢測通知 // MEDICAL CHECKUP";
+        strip.className = "rounded-md px-4 py-2.5 border border-greenHud/50 bg-greenHud/10 text-greenHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between";
+      } else {
+        catText.textContent = "🚨 緊急任務派發 // MISSION DISPATCH";
+        strip.className = "rounded-md px-4 py-2.5 border border-amberHud/60 bg-amberHud/15 text-amberHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between";
+      }
+
+      document.getElementById("commId").textContent = state.cid.startsWith("#") ? state.cid : `#${state.cid}`;
+      document.getElementById("commLevel").textContent = state.clv;
+      document.getElementById("commFrom").textContent = state.cfr;
+      document.getElementById("commTitle").textContent = state.ctl;
+      document.getElementById("commLoc").textContent = state.cloc;
+      document.getElementById("commObj").textContent = state.cobj;
+      document.getElementById("commNote").textContent = state.cnote;
+
+      updateSignedBadge();
+
+      if (playDecrypt) {
+        runDecryptAnimation(state.cmsg);
+      } else {
+        document.getElementById("commMsg").textContent = state.cmsg;
+      }
+    }
+
+    function updateSignedBadge() {
+      const badge = document.getElementById("commSignedBadge");
+      const tabBadge = document.getElementById("commBadge");
+      if (commSigned) {
+        badge.textContent = "已簽收 // 執行中";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded border border-greenHud/60 bg-greenHud/15 text-greenHud";
+        tabBadge.textContent = "✓";
+      } else {
+        badge.textContent = "待確認";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded border border-amberHud/50 bg-amberHud/15 text-amberHud";
+        tabBadge.textContent = "1";
+      }
+    }
+
+    // 科幻字元逐字解密動畫
+    function runDecryptAnimation(targetText) {
+      if (decryptTimer) clearInterval(decryptTimer);
+      const el = document.getElementById("commMsg");
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*@";
+      let revealIndex = 0;
+      const step = Math.max(1, Math.ceil(targetText.length / 26));
+
+      decryptTimer = setInterval(() => {
+        let out = "";
+        for (let i = 0; i < targetText.length; i++) {
+          if (i < revealIndex) {
+            out += targetText[i];
+          } else if (i < revealIndex + 6) {
+            out += chars[Math.floor(Math.random() * chars.length)];
+          } else {
+            out += "·";
+          }
+        }
+        el.textContent = out;
+        revealIndex += step;
+        if (revealIndex >= targetText.length) {
+          clearInterval(decryptTimer);
+          el.textContent = targetText;
+        }
+      }, 28);
+    }
+
+    // =========================================================================
+    // 4. HTML5 Canvas 60fps 雙動態波形繪製
+    // =========================================================================
+    const canvas = document.getElementById("waveCanvas");
+    const ctx = canvas.getContext("2d");
+    let phase = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // 計算哨兵心電/神經脈衝形狀
+    function sentinelPulse(t, jitter) {
+      const cycle = t % 1;
+      let y = 0;
+      if (cycle > 0.12 && cycle < 0.18) y = -0.22 * Math.sin(((cycle - 0.12) / 0.06) * Math.PI);
+      else if (cycle >= 0.24 && cycle < 0.27) y = 0.25;
+      else if (cycle >= 0.27 && cycle < 0.31) y = -1.0;
+      else if (cycle >= 0.31 && cycle < 0.35) y = 0.45;
+      else if (cycle >= 0.44 && cycle < 0.56) y = -0.3 * Math.sin(((cycle - 0.44) / 0.12) * Math.PI);
+      const noise = jitter > 0 ? (Math.random() - 0.5) * jitter : 0;
+      return y + noise;
+    }
+
+    function drawWaveforms() {
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      if (w <= 0 || h <= 0) {
+        requestAnimationFrame(drawWaveforms);
+        return;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 繪製示波器細格線
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // 取得哨兵與嚮導數據（若 B 為哨兵則用 B，否則優先檢查 A）
+      const bIsSent = isSentinelRole(state.br);
+      const aIsSent = isSentinelRole(state.ar);
+      const sentHR = bIsSent ? state.bh : (aIsSent ? state.ah : state.bh);
+      const sentFrenzy = bIsSent ? state.be : (aIsSent ? state.ae : state.be);
+      const sentStab = bIsSent ? state.bs : (aIsSent ? state.as : state.bs);
+      const guideStab = bIsSent ? state.as : state.bs;
+
+      const isDanger = sentStab < 50 || sentFrenzy >= 70;
+      const isCaution = !isDanger && (sentStab < 75 || sentFrenzy >= 50);
+
+      // 1) 嚮導精神共鳴波 (平滑流體正弦波)
+      const guideAmp = 14 + (guideStab / 100) * 14;
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "#00e5ff";
+      ctx.shadowBlur = 10;
+      for (let x = 0; x <= w; x += 2) {
+        const y = h * 0.62 +
+          Math.sin(x * 0.022 + phase * 1.4) * guideAmp * 0.65 +
+          Math.sin(x * 0.045 - phase * 0.9) * (guideAmp * 0.35);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 2) 哨兵神經脈衝波 (心率越高頻率越快，狂躁越高越尖銳抖動)
+      const freqScale = clamp(sentHR / 72, 0.7, 2.3);
+      const jitter = isDanger ? 0.36 : isCaution ? 0.12 : 0.02;
+      const sentAmp = isDanger ? 42 : isCaution ? 34 : 28;
+      const sentColor = isDanger ? "#ff2a4b" : isCaution ? "#ffb020" : "#00ff9d";
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = sentColor;
+      ctx.lineWidth = isDanger ? 2.4 : 2;
+      ctx.shadowColor = sentColor;
+      ctx.shadowBlur = isDanger ? 14 : 8;
+      for (let x = 0; x <= w; x += 2) {
+        const t = ((x / 115) * freqScale + phase * 0.42 * freqScale) % 10;
+        const y = h * 0.44 + sentinelPulse(Math.abs(t), jitter) * sentAmp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      phase += isDanger ? 0.065 : 0.032;
+      requestAnimationFrame(drawWaveforms);
+    }
+
+    // =========================================================================
+    // 5. 剪貼簿複製與 Toast 提示 (相容 iFrame)
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-3");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    async function copyToClipboard(text, successMsg = "指令已複製，可直接貼回劇情對話") {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+          return;
+        }
+      } catch (err) {
+        // 降級使用 execCommand
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (err) {
+        showToast("複製失敗，請手動選取文字");
+      }
+    }
+
+    // =========================================================================
+    // 6. 分頁切換、模擬測試與互動事件綁定
+    // =========================================================================
+    function switchTab(tabName) {
+      const isComm = tabName === "comm";
+      document.getElementById("panelMonitor").classList.toggle("hidden", isComm);
+      document.getElementById("panelComm").classList.toggle("hidden", !isComm);
+      document.getElementById("tabMonitorBtn").classList.toggle("active", !isComm);
+      document.getElementById("tabCommBtn").classList.toggle("active", isComm);
+      document.getElementById("tabMonitorBtn").classList.toggle("text-slate-300", isComm);
+      document.getElementById("tabCommBtn").classList.toggle("text-slate-300", !isComm);
+
+      if (isComm) {
+        renderComm(true);
+      } else {
+        setTimeout(resizeCanvas, 20);
+      }
+    }
+
+    // 數位時鐘更新
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockDisplay").textContent = now.toTimeString().slice(0, 8);
+    }
+
+    // 綁定所有按鈕事件
+    function bindEvents() {
+      document.getElementById("tabMonitorBtn").addEventListener("click", () => switchTab("monitor"));
+      document.getElementById("tabCommBtn").addEventListener("click", () => switchTab("comm"));
+
+      document.getElementById("toggleSimBtn").addEventListener("click", () => {
+        document.getElementById("simToolbar").classList.toggle("hidden");
+      });
+
+      // 生醫模擬預設
+      document.querySelectorAll(".sim-bio-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.bio;
+          if (mode === "rain") {
+            Object.assign(state, {
+              as: 92, ae: 95, ah: 72, at: 36.4, ag: "海月水母：肩側緩慢浮游，觸鬚微亮",
+              bs: 71, be: 31, bh: 94, bt: 37.2, bg: "黑豹：半顯化，擅自伏於搭檔膝側討安撫",
+              sy: 68
+            });
+          } else if (mode === "overload") {
+            Object.assign(state, {
+              as: 78, ae: 62, ah: 88, at: 36.8, ag: "海月水母：傘蓋緊縮，觸鬚急促向搭檔延伸",
+              bs: 38, be: 79, bh: 136, bt: 38.3, bg: "黑豹：完全顯化，低伏警戒齜牙，毛髮炸起",
+              sy: 74
+            });
+          } else if (mode === "calm") {
+            Object.assign(state, {
+              as: 89, ae: 74, ah: 74, at: 36.5, ag: "海月水母：傘蓋舒展，與黑豹額頭輕觸",
+              bs: 94, be: 8, bh: 70, bt: 36.6, bg: "黑豹：安靜趴伏，喉間發出平穩呼嚕聲",
+              sy: 91
+            });
+          }
+          renderMonitor();
+          showToast("已切換生醫模擬情境");
+        });
+      });
+
+      // 通訊模擬預設
+      document.querySelectorAll(".sim-comm-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.comm;
+          commSigned = false;
+          if (mode === "mission") {
+            Object.assign(state, {
+              ct: "mission", cid: "WT-4092", clv: "A級", cfr: "白塔第三作戰調度室",
+              ctl: "城西舊地鐵換乘站異常波動清場",
+              cmsg: "滋——收到請立刻回覆。城西舊地鐵換乘站剛測到異常高頻精神波動，上一組外勤哨兵已失聯十二分鐘，現場干擾極強，需要高契合度搭檔立刻接手清場。",
+              cloc: "城西廢棄地鐵四號線｜潮濕密閉＋高頻電流雜音＋中度精神汙染",
+              cobj: "進入地下二層定位並帶回失聯外勤小組，同時封鎖異常精神汙染源頭。",
+              cnote: "配發強效抑制劑 x2、降噪耳塞 x1；出發前建議執行三分鐘表層疏導，全程保持十公尺內精神連結。"
+            });
+          } else if (mode === "training") {
+            Object.assign(state, {
+              ct: "training", cid: "TR-108", clv: "常規演練", cfr: "白塔戰術訓練中心",
+              ctl: "五感抗干擾與雙人屏障協同演練",
+              cmsg: "今日無外勤緊急派發，請於 15:00 前往 B2 模擬訓練室報到。本次演練將逐步拉高白噪音與強光干擾，測試哨兵耐受極限與嚮導即時屏障覆蓋速度。",
+              cloc: "白塔 B2 戰術模擬室｜可調式高頻聲波＋閃光干擾環境",
+              cobj: "維持雙人連結同步率 75% 以上完成三階段抗干擾射擊與屏障防禦。",
+              cnote: "禁止攜帶實彈與強效抑制劑入場；演練結束後請於現場完成十五分鐘緩和疏導。"
+            });
+          } else if (mode === "checkup") {
+            Object.assign(state, {
+              ct: "checkup", cid: "MD-042", clv: "醫療通知", cfr: "白塔醫療與生醫監測部",
+              ctl: "月度精神圖景掃描與疏導紀錄補測提醒",
+              cmsg: "例行醫療通報：系統偵測哨兵已連續十四天未登記正式疏導紀錄，且近期聽覺過敏頻率上升。請搭檔於今晚 20:00 前至醫療部三號掃描室完成補測。",
+              cloc: "白塔醫療部三號精神圖景掃描室｜低噪音恆溫無干擾環境",
+              cobj: "進行雙人精神圖景穩定度掃描、抑制劑耐藥性評估與基礎疏導登記。",
+              cnote: "檢測前兩小時請勿攝取咖啡因或服用臨時鎮定劑；若哨兵抗拒掃描，需由嚮導陪同入場。"
+            });
+          }
+          switchTab("comm");
+          showToast("已切換白塔通訊範例");
+        });
+      });
+
+      // 數值頁快捷複製按鈕
+      document.getElementById("copyGuideBtn").addEventListener("click", () => {
+        copyToClipboard("（我透過個人終端確認了搭檔的數值波動，伸手輕觸對方開始進行表層精神疏導。）");
+      });
+      document.getElementById("copyInhibitorBtn").addEventListener("click", () => {
+        copyToClipboard("（我看見終端上的監控數值逼近警戒線，從隨身袋裡取出強效神經抑制劑準備使用。）");
+      });
+      document.getElementById("copyCheckBtn").addEventListener("click", () => {
+        copyToClipboard("（我低頭瞄了一眼個人終端的雙人數值監控，確認彼此的穩定度、心率與連結同步率。）");
+      });
+
+      // 通訊頁互動按鈕
+      document.getElementById("replayDecryptBtn").addEventListener("click", () => {
+        runDecryptAnimation(state.cmsg);
+      });
+
+      document.getElementById("btnSignCopy").addEventListener("click", () => {
+        commSigned = true;
+        updateSignedBadge();
+        const typeLabel = state.ct === "training" ? "日常訓練" : state.ct === "checkup" ? "定期檢測" : "緊急任務";
+        const idClean = state.cid.startsWith("#") ? state.cid : `#${state.cid}`;
+        copyToClipboard(
+          `（我在個人終端上點下簽收，正式確認接下${typeLabel} ${idClean}「${state.ctl}」，並準備與搭檔動身。）`,
+          "已簽收並複製回覆指令"
+        );
+      });
+
+      document.getElementById("btnDelayCopy").addEventListener("click", () => {
+        const idClean = state.cid.startsWith("#") ? state.cid : `#${state.cid}`;
+        copyToClipboard(
+          `（我透過個人終端向白塔發送狀態報備：目前搭檔數值波動偏高，申請暫緩十分鐘處理 ${idClean}，先在原地完成初步疏導後再行報到。）`,
+          "已複製延後報備指令"
+        );
+      });
+
+      document.getElementById("btnRefreshComm").addEventListener("click", () => {
+        copyToClipboard(
+          "（我手動刷新了個人終端的白塔加密頻道，查看是否派發了新的外勤任務、日常訓練排程或醫療部定期檢測通知。）",
+          "已複製刷新頻道指令"
+        );
+      });
+    }
+
+    // =========================================================================
+    // 7. 啟動初始化
+    // =========================================================================
+    window.addEventListener("resize", resizeCanvas);
+    window.onload = function () {
+      parseUrlParams();
+      bindEvents();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderMonitor();
+      renderComm(false);
+      switchTab(state.tab === "comm" ? "comm" : "monitor");
+      resizeCanvas();
+      requestAnimationFrame(drawWaveforms);
+    };
+  </script>
+</body>
+</html>
