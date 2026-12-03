@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WHITE TOWER // 白塔個人終端</title>
-  <!-- 載入科幻軍用等寬字體與繁體中文字體 -->
+  <title>WHITE TOWER // 白塔個人終端 v2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -31,27 +29,23 @@
     };
   </script>
   <style>
-    /* 核心視覺變數：黑曜冷青與動態警報切換 */
     :root {
       --accent: #00e5ff;
       --accent-dim: rgba(0, 229, 255, 0.28);
       --accent-glow: rgba(0, 229, 255, 0.16);
       --bg-base: #05080e;
-      --bg-panel: rgba(10, 16, 26, 0.86);
+      --bg-panel: rgba(10, 16, 26, 0.88);
       --text-main: #e2f1f8;
       --text-muted: #7c98ad;
     }
 
-    /* 紅區預警覆寫樣式 */
     body.red-alert {
       --accent: #ff2a4b;
       --accent-dim: rgba(255, 42, 75, 0.48);
       --accent-glow: rgba(255, 42, 75, 0.24);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       background-color: var(--bg-base);
@@ -62,7 +56,6 @@
       position: relative;
     }
 
-    /* 戰術網格背景 */
     .tactical-grid {
       position: fixed;
       inset: 0;
@@ -80,7 +73,6 @@
         linear-gradient(to bottom, rgba(255, 42, 75, 0.06) 1px, transparent 1px);
     }
 
-    /* 微弱掃描線 */
     .scanlines {
       position: fixed;
       inset: 0;
@@ -96,7 +88,6 @@
       opacity: 0.45;
     }
 
-    /* 紅區螢幕邊緣脈動暈光 */
     .alert-vignette {
       position: fixed;
       inset: 0;
@@ -117,7 +108,6 @@
       50% { opacity: 1; }
     }
 
-    /* HUD 面板與發光角標 */
     .hud-panel {
       position: relative;
       background: var(--bg-panel);
@@ -154,25 +144,18 @@
       border-bottom-right-radius: 4px;
     }
 
-    /* 警報閃爍橫幅 */
     @keyframes alertBlink {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.45; }
     }
-    .blink-alert {
-      animation: alertBlink 0.9s linear infinite;
-    }
+    .blink-alert { animation: alertBlink 0.9s linear infinite; }
 
-    /* 脈動狀態點 */
     @keyframes dotPulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.35); opacity: 0.55; }
     }
-    .pulse-dot {
-      animation: dotPulse 1.8s ease-in-out infinite;
-    }
+    .pulse-dot { animation: dotPulse 1.8s ease-in-out infinite; }
 
-    /* 進度條分段紋理 */
     .bar-track {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -192,7 +175,6 @@
       );
     }
 
-    /* 分頁切換按鈕 */
     .tab-btn {
       transition: all 0.25s ease;
       border: 1px solid transparent;
@@ -207,7 +189,6 @@
       background: rgba(255, 42, 75, 0.18);
     }
 
-    /* 戰術按鈕 */
     .tac-btn {
       transition: all 0.2s ease;
       border: 1px solid var(--accent-dim);
@@ -219,17 +200,10 @@
       box-shadow: 0 0 12px var(--accent-glow);
       transform: translateY(-1px);
     }
-    .tac-btn:active {
-      transform: translateY(0);
-    }
-    body.red-alert .tac-btn {
-      background: rgba(255, 42, 75, 0.08);
-    }
-    body.red-alert .tac-btn:hover {
-      background: rgba(255, 42, 75, 0.2);
-    }
+    .tac-btn:active { transform: translateY(0); }
+    body.red-alert .tac-btn { background: rgba(255, 42, 75, 0.08); }
+    body.red-alert .tac-btn:hover { background: rgba(255, 42, 75, 0.2); }
 
-    /* 波形畫布容器 */
     .canvas-wrap {
       position: relative;
       width: 100%;
@@ -242,18 +216,29 @@
     body.red-alert .canvas-wrap {
       background: radial-gradient(circle at 50% 50%, rgba(255, 42, 75, 0.1), rgba(5, 8, 14, 0.94));
     }
+
+    .tac-input {
+      background: rgba(5, 8, 14, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      color: #e2f1f8;
+      border-radius: 4px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tac-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
-  <!-- 背景戰術網格、掃描線與紅區邊緣暈光 -->
   <div class="tactical-grid"></div>
   <div class="scanlines"></div>
   <div class="alert-vignette"></div>
 
-  <!-- 主容器 -->
   <main class="relative z-10 max-w-4xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
 
-    <!-- 紅區預警橫幅 (高危時顯示) -->
+    <!-- 紅區預警橫幅 -->
     <div id="criticalBanner" class="hidden rounded-md border border-crimsonHud bg-crimsonHud/15 px-4 py-2.5 flex items-center justify-between gap-2 shadow-[0_0_20px_rgba(255,42,75,0.3)]">
       <div class="flex items-center gap-2.5 text-crimsonHud font-mono text-xs sm:text-sm font-bold tracking-wider blink-alert">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-crimsonHud shadow-[0_0_8px_#ff2a4b]"></span>
@@ -265,7 +250,6 @@
     <!-- 頂部戰術標題列 -->
     <header class="hud-panel px-4 py-3.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- 左側標題與同步狀態 -->
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="inline-block w-2 h-5 rounded-sm bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]"></span>
@@ -273,47 +257,115 @@
               WHITE TOWER <span class="text-[var(--accent)]">//</span> 個人終端
             </h1>
             <span id="liveSyncBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/50 text-cyanHud tracking-wider">
-              LIVE SYNC // 劇情數據已同步
+              LIVE SYNC // 已連線
             </span>
           </div>
           <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
             <span class="flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-greenHud pulse-dot"></span>
-              SIGNAL: ENCRYPTED
+              <span id="signalDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="signalText">SIGNAL: STANDBY</span>
             </span>
             <span>|</span>
             <span id="clockDisplay">00:00:00</span>
           </div>
         </div>
 
-        <!-- 右側總狀態與模擬測試開關 -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <div id="overallStatusPill" class="px-2.5 py-1 rounded text-xs font-mono font-semibold border flex items-center gap-1.5">
-            <!-- JS 動態填入 -->
+            <!-- JS 填入 -->
           </div>
-          <button id="toggleSimBtn" type="button" class="tac-btn px-2.5 py-1.5 rounded text-xs font-mono text-cyan-100 flex items-center gap-1 cursor-pointer">
-            <span>⚙</span>
-            <span>模擬測試</span>
+          <button id="openSyncBtn" type="button" class="py-1.5 px-3 rounded text-xs font-mono font-bold bg-[var(--accent)] text-obsidian shadow-[0_0_12px_var(--accent-glow)] hover:brightness-110 transition flex items-center gap-1.5 cursor-pointer">
+            <span>⚡</span>
+            <span>同步 / 建檔</span>
+          </button>
+          <button id="resetBtn" type="button" title="清空目前連線資料，回到空白待機" class="tac-btn px-2.5 py-1.5 rounded text-xs font-mono text-slate-300 hover:text-rose-300 cursor-pointer">
+            清空
           </button>
         </div>
       </div>
 
-      <!-- 可收合的模擬測試工具列 -->
-      <div id="simToolbar" class="hidden mt-3.5 pt-3 border-t border-white/10 space-y-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-mono text-slate-400 mr-1">生醫情境：</span>
-          <button type="button" data-bio="rain" class="sim-bio-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">雨夜待機 (黃燈)</button>
-          <button type="button" data-bio="overload" class="sim-bio-btn tac-btn px-2.5 py-1 rounded text-xs text-rose-300 border-crimsonHud/40 cursor-pointer">汙染過載 (紅區預警)</button>
-          <button type="button" data-bio="calm" class="sim-bio-btn tac-btn px-2.5 py-1 rounded text-xs text-emerald-300 border-greenHud/40 cursor-pointer">深層疏導後 (綠燈平穩)</button>
+      <!-- 內嵌可展開：劇情同步碼 / 角色卡建檔面板 -->
+      <div id="syncDrawer" class="hidden mt-3.5 pt-3.5 border-t border-white/10 space-y-3">
+        <!-- 子分頁切換 -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="syncSubPasteBtn" class="tab-btn active px-3 py-1.5 rounded text-xs font-mono cursor-pointer">📋 貼上劇情同步碼</button>
+          <button type="button" id="syncSubCardBtn" class="tab-btn px-3 py-1.5 rounded text-xs font-mono text-slate-300 cursor-pointer">🪪 角色卡建檔 / 切換</button>
+          <button type="button" id="closeSyncBtn" class="ml-auto text-xs font-mono text-slate-400 hover:text-white px-2 py-1 cursor-pointer">✕ 收合</button>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-mono text-slate-400 mr-1">通訊類型：</span>
-          <button type="button" data-comm="mission" class="sim-comm-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">緊急任務 (#WT-4092)</button>
-          <button type="button" data-comm="training" class="sim-comm-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">日常訓練 (#TR-108)</button>
-          <button type="button" data-comm="checkup" class="sim-comm-btn tac-btn px-2.5 py-1 rounded text-xs text-slate-200 cursor-pointer">定期檢測 (#MD-042)</button>
+
+        <!-- 子頁 1：貼上同步碼 -->
+        <div id="syncPanePaste" class="space-y-2.5">
+          <p class="text-xs text-slate-300 leading-relaxed">
+            從筆記本或對話最底端複製 AI 輸出的「白塔同步碼」或完整連結，點下方按鈕即可一次更新雙人角色、數值與白塔任務（會自動記憶在裝置裡）。
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="quickPasteSyncBtn" class="py-2 px-3.5 rounded text-xs font-bold bg-cyanHud/20 border border-cyanHud text-cyan-100 hover:bg-cyanHud/30 transition cursor-pointer">
+              ⚡ 一鍵讀取剪貼簿並同步
+            </button>
+            <button type="button" id="applyManualSyncBtn" class="tac-btn py-2 px-3.5 rounded text-xs text-slate-200 cursor-pointer">
+              套用下方文字
+            </button>
+          </div>
+          <textarea id="syncInputArea" rows="3" placeholder="也可手動長按貼上同步碼（例如：a=霽初 | ar=B級嚮導 | b=周予燃 | br=S級哨兵 | bs=76 ...）或整條終端網址" class="tac-input w-full p-2.5 text-xs font-mono leading-relaxed"></textarea>
+        </div>
+
+        <!-- 子頁 2：角色卡建檔與多坑切換 -->
+        <div id="syncPaneCard" class="hidden space-y-3">
+          <!-- 已儲存的角色組 -->
+          <div id="savedProfilesWrap" class="hidden space-y-1.5">
+            <div class="text-[11px] font-mono text-slate-400">SAVED PROFILES // 點擊快速切換不同筆記本角色</div>
+            <div id="savedProfilesList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded bg-obsidian/60 border border-white/10 p-3 space-y-2">
+              <div class="font-mono text-[11px] text-cyanHud">UNIT-A（建議填寫嚮導方）</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="inNameA" type="text" placeholder="角色 A 名字" class="tac-input px-2.5 py-1.5 text-xs" />
+                <input id="inRoleA" type="text" placeholder="身分（如 B級嚮導）" class="tac-input px-2.5 py-1.5 text-xs" />
+              </div>
+              <input id="inSpiritA" type="text" placeholder="精神體與初始狀態（如 海月水母：靜緩浮游）" class="tac-input w-full px-2.5 py-1.5 text-xs" />
+            </div>
+
+            <div class="rounded bg-obsidian/60 border border-white/10 p-3 space-y-2">
+              <div class="font-mono text-[11px] text-amberHud">UNIT-B（建議填寫哨兵方）</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="inNameB" type="text" placeholder="角色 B 名字" class="tac-input px-2.5 py-1.5 text-xs" />
+                <input id="inRoleB" type="text" placeholder="身分（如 S級哨兵）" class="tac-input px-2.5 py-1.5 text-xs" />
+              </div>
+              <input id="inSpiritB" type="text" placeholder="精神體與初始狀態（如 黑豹：低伏警戒）" class="tac-input w-full px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="inBond" type="text" placeholder="連結狀態（如 未結合搭檔 / 臨時標記）" class="tac-input flex-1 min-w-[180px] px-2.5 py-1.5 text-xs" />
+            <button type="button" id="saveCardBtn" class="py-1.5 px-4 rounded text-xs font-bold bg-[var(--accent)] text-obsidian hover:brightness-110 transition cursor-pointer">
+              儲存並啟動連線
+            </button>
+          </div>
         </div>
       </div>
     </header>
+
+    <!-- 空白待機提示卡（未同步角色前顯示） -->
+    <section id="standbyBanner" class="hud-panel p-5 sm:p-6 text-center space-y-3.5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-cyanHud/30 text-[11px] font-mono text-cyanHud tracking-widest">
+        <span class="w-2 h-2 rounded-full bg-cyanHud pulse-dot"></span>
+        <span>TERMINAL STANDBY // 等待劇情連線</span>
+      </div>
+      <h2 class="text-base sm:text-lg font-bold text-white tracking-wide">終端已清空就緒，等待角色卡與劇情資料導入</h2>
+      <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+        在筆記本填完角色卡並開局後，直接點選「一鍵貼上劇情同步碼」，或點擊對話底部的終端連結，即可自動喚醒雙人波形監控與白塔通訊頻道。
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <button type="button" id="standbyPasteBtn" class="py-2.5 px-4 rounded text-xs sm:text-sm font-bold bg-[var(--accent)] text-obsidian shadow-[0_0_16px_var(--accent-glow)] hover:brightness-110 transition cursor-pointer">
+          ⚡ 貼上劇情同步碼
+        </button>
+        <button type="button" id="standbyCardBtn" class="tac-btn py-2.5 px-4 rounded text-xs sm:text-sm text-cyan-100 cursor-pointer">
+          🪪 手動填寫開局角色卡
+        </button>
+      </div>
+    </section>
 
     <!-- 雙分頁戰術切換列 -->
     <nav class="grid grid-cols-2 gap-2.5 p-1.5 rounded-lg bg-panel/80 border border-white/10">
@@ -324,7 +376,7 @@
       <button id="tabCommBtn" type="button" class="tab-btn py-2.5 px-3 rounded-md font-mono text-sm font-semibold tracking-wide text-slate-300 flex items-center justify-center gap-2 cursor-pointer">
         <span>📟</span>
         <span>通訊終端</span>
-        <span id="commBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[var(--accent)] text-obsidian shadow-[0_0_8px_var(--accent)]">1</span>
+        <span id="commBadge" class="hidden inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[var(--accent)] text-obsidian shadow-[0_0_8px_var(--accent)]">0</span>
       </button>
     </nav>
 
@@ -335,21 +387,24 @@
       <div class="hud-panel p-3.5 sm:p-4 space-y-3">
         <div class="flex items-center justify-between text-xs font-mono text-slate-400">
           <span class="tracking-wider text-[var(--accent)]">NEURAL &amp; BIOMETRIC OSCILLOSCOPE</span>
-          <span id="waveRateLabel">LIVE 60Hz</span>
+          <span id="waveRateLabel">STANDBY</span>
         </div>
 
-        <!-- 動態雙波形 Canvas -->
         <div class="canvas-wrap">
           <canvas id="waveCanvas" class="w-full h-full block"></canvas>
-          <!-- 畫布內圖例 -->
-          <div class="absolute top-2.5 left-3 flex flex-wrap items-center gap-3 text-[11px] font-mono bg-obsidian/70 px-2.5 py-1 rounded border border-white/10">
+          <div id="waveLegend" class="hidden absolute top-2.5 left-3 flex flex-wrap items-center gap-3 text-[11px] font-mono bg-obsidian/70 px-2.5 py-1 rounded border border-white/10">
             <span class="flex items-center gap-1.5">
-              <span id="legendSentinelDot" class="w-2.5 h-1 rounded-full bg-amberHud"></span>
-              <span class="text-slate-200">哨兵神經脈衝波</span>
+              <span id="legendSentinelDot" class="w-2.5 h-1 rounded-full bg-greenHud"></span>
+              <span id="legendSentinelLabel" class="text-slate-200">哨兵神經脈衝波</span>
             </span>
             <span class="flex items-center gap-1.5">
               <span class="w-2.5 h-1 rounded-full bg-cyanHud"></span>
-              <span class="text-slate-200">嚮導精神共鳴波</span>
+              <span id="legendGuideLabel" class="text-slate-200">嚮導精神共鳴波</span>
+            </span>
+          </div>
+          <div id="waveStandbyOverlay" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="font-mono text-xs text-slate-400 tracking-widest bg-obsidian/70 px-3 py-1.5 rounded border border-white/10">
+              NO SIGNAL // 等待角色連線
             </span>
           </div>
           <div id="waveAlertTag" class="hidden absolute top-2.5 right-3 text-[10px] font-mono px-2 py-0.5 rounded bg-crimsonHud/25 border border-crimsonHud text-crimsonHud blink-alert">
@@ -362,136 +417,128 @@
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-2">
               <span class="font-mono text-slate-400">LINK SYNC // 連結同步率</span>
-              <span id="bondStatusBadge" class="text-[11px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-cyan-200">未結合搭檔</span>
+              <span id="bondStatusBadge" class="text-[11px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">未連線</span>
             </div>
-            <span id="syncRateValue" class="font-mono font-bold text-sm text-[var(--accent)]">68%</span>
+            <span id="syncRateValue" class="font-mono font-bold text-sm text-slate-400">--%</span>
           </div>
           <div class="bar-track h-2.5 rounded-full">
-            <div id="syncRateBar" class="bar-fill rounded-full bg-cyanHud" style="width: 68%;"></div>
+            <div id="syncRateBar" class="bar-fill rounded-full bg-cyanHud" style="width: 0%;"></div>
           </div>
         </div>
       </div>
 
-      <!-- 雙人狀態卡片 (桌機雙欄 / 手機單欄) -->
+      <!-- 雙人狀態卡片 -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- 角色 A 卡片 -->
+        <!-- 角色 A -->
         <article id="cardA" class="hud-panel p-4 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="flex items-center gap-2">
-                <h2 id="nameA" class="text-lg font-bold text-white tracking-wide">霽初</h2>
-                <span id="roleA" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/40 text-cyanHud">S級嚮導</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="nameA" class="text-lg font-bold text-slate-400 tracking-wide">-- 未登錄 --</h2>
+                <span id="roleA" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">待建檔</span>
               </div>
-              <p class="text-[11px] font-mono text-slate-400 mt-0.5">UNIT-A // BIOMETRIC FEED</p>
+              <p class="text-[11px] font-mono text-slate-500 mt-0.5">UNIT-A // BIOMETRIC FEED</p>
             </div>
-            <span id="statusLedA" class="text-xs font-mono px-2 py-0.5 rounded border">🟢 正常</span>
+            <span id="statusLedA" class="text-xs font-mono px-2 py-0.5 rounded border border-white/15 bg-white/5 text-slate-400">⚪ 待機</span>
           </div>
 
-          <!-- 精神穩定度 -->
           <div class="space-y-1">
             <div class="flex justify-between text-xs">
               <span class="text-slate-300">精神穩定度</span>
-              <span id="stabValA" class="font-mono font-bold">92%</span>
+              <span id="stabValA" class="font-mono font-bold text-slate-400">--%</span>
             </div>
             <div class="bar-track h-2 rounded-full">
-              <div id="stabBarA" class="bar-fill rounded-full" style="width: 92%;"></div>
+              <div id="stabBarA" class="bar-fill rounded-full bg-cyanHud" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- 精神力餘量 / 狂躁度 -->
           <div class="space-y-1">
             <div class="flex justify-between text-xs">
               <span id="energyLabelA" class="text-slate-300">精神力餘量</span>
-              <span id="energyValA" class="font-mono font-bold">95%</span>
+              <span id="energyValA" class="font-mono font-bold text-slate-400">--%</span>
             </div>
             <div class="bar-track h-2 rounded-full">
-              <div id="energyBarA" class="bar-fill rounded-full" style="width: 95%;"></div>
+              <div id="energyBarA" class="bar-fill rounded-full bg-cyanHud" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- 心率與體溫數位方塊 -->
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
               <div class="text-[10px] font-mono text-slate-400">HEART RATE // 心率</div>
               <div class="font-mono text-base font-bold text-white mt-0.5">
-                <span id="hrValA">72</span> <span class="text-xs font-normal text-slate-400">bpm</span>
+                <span id="hrValA">--</span> <span class="text-xs font-normal text-slate-400">bpm</span>
               </div>
             </div>
             <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
               <div class="text-[10px] font-mono text-slate-400">BODY TEMP // 體溫</div>
               <div class="font-mono text-base font-bold text-white mt-0.5">
-                <span id="tempValA">36.4</span> <span class="text-xs font-normal text-slate-400">°C</span>
+                <span id="tempValA">--.-</span> <span class="text-xs font-normal text-slate-400">°C</span>
               </div>
             </div>
           </div>
 
-          <!-- 精神體動態 -->
           <div class="rounded bg-obsidian/65 border border-white/10 px-3 py-2.5 flex items-start gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyanHud mt-1.5 shrink-0 pulse-dot"></span>
+            <span id="spiritDotA" class="w-2 h-2 rounded-full bg-slate-600 mt-1.5 shrink-0"></span>
             <div class="text-xs leading-relaxed">
               <span class="font-mono text-[10px] text-slate-400 block">SPIRIT GUIDE // 精神體動態</span>
-              <span id="spiritA" class="text-slate-200">海月水母：肩側緩慢浮游，觸鬚微亮</span>
+              <span id="spiritA" class="text-slate-500">等待角色卡建檔...</span>
             </div>
           </div>
         </article>
 
-        <!-- 角色 B 卡片 -->
+        <!-- 角色 B -->
         <article id="cardB" class="hud-panel p-4 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="flex items-center gap-2">
-                <h2 id="nameB" class="text-lg font-bold text-white tracking-wide">晏聿</h2>
-                <span id="roleB" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/40 text-cyanHud">S級哨兵</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="nameB" class="text-lg font-bold text-slate-400 tracking-wide">-- 未登錄 --</h2>
+                <span id="roleB" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">待建檔</span>
               </div>
-              <p class="text-[11px] font-mono text-slate-400 mt-0.5">UNIT-B // BIOMETRIC FEED</p>
+              <p class="text-[11px] font-mono text-slate-500 mt-0.5">UNIT-B // BIOMETRIC FEED</p>
             </div>
-            <span id="statusLedB" class="text-xs font-mono px-2 py-0.5 rounded border">🟡 注意</span>
+            <span id="statusLedB" class="text-xs font-mono px-2 py-0.5 rounded border border-white/15 bg-white/5 text-slate-400">⚪ 待機</span>
           </div>
 
-          <!-- 精神穩定度 -->
           <div class="space-y-1">
             <div class="flex justify-between text-xs">
               <span class="text-slate-300">精神穩定度</span>
-              <span id="stabValB" class="font-mono font-bold">71%</span>
+              <span id="stabValB" class="font-mono font-bold text-slate-400">--%</span>
             </div>
             <div class="bar-track h-2 rounded-full">
-              <div id="stabBarB" class="bar-fill rounded-full" style="width: 71%;"></div>
+              <div id="stabBarB" class="bar-fill rounded-full bg-cyanHud" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- 狂躁度 / 精神力餘量 -->
           <div class="space-y-1">
             <div class="flex justify-between text-xs">
               <span id="energyLabelB" class="text-slate-300">狂躁度</span>
-              <span id="energyValB" class="font-mono font-bold">31%</span>
+              <span id="energyValB" class="font-mono font-bold text-slate-400">--%</span>
             </div>
             <div class="bar-track h-2 rounded-full">
-              <div id="energyBarB" class="bar-fill rounded-full" style="width: 31%;"></div>
+              <div id="energyBarB" class="bar-fill rounded-full bg-cyanHud" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- 心率與體溫數位方塊 -->
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
               <div class="text-[10px] font-mono text-slate-400">HEART RATE // 心率</div>
               <div class="font-mono text-base font-bold text-white mt-0.5">
-                <span id="hrValB">94</span> <span class="text-xs font-normal text-slate-400">bpm</span>
+                <span id="hrValB">--</span> <span class="text-xs font-normal text-slate-400">bpm</span>
               </div>
             </div>
             <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
               <div class="text-[10px] font-mono text-slate-400">BODY TEMP // 體溫</div>
               <div class="font-mono text-base font-bold text-white mt-0.5">
-                <span id="tempValB">37.2</span> <span class="text-xs font-normal text-slate-400">°C</span>
+                <span id="tempValB">--.-</span> <span class="text-xs font-normal text-slate-400">°C</span>
               </div>
             </div>
           </div>
 
-          <!-- 精神體動態 -->
           <div class="rounded bg-obsidian/65 border border-white/10 px-3 py-2.5 flex items-start gap-2">
-            <span id="spiritDotB" class="w-2 h-2 rounded-full bg-amberHud mt-1.5 shrink-0 pulse-dot"></span>
+            <span id="spiritDotB" class="w-2 h-2 rounded-full bg-slate-600 mt-1.5 shrink-0"></span>
             <div class="text-xs leading-relaxed">
               <span class="font-mono text-[10px] text-slate-400 block">SPIRIT GUIDE // 精神體動態</span>
-              <span id="spiritB" class="text-slate-200">黑豹：半顯化，擅自伏於搭檔膝側討安撫</span>
+              <span id="spiritB" class="text-slate-500">等待角色卡建檔...</span>
             </div>
           </div>
         </article>
@@ -516,183 +563,398 @@
 
     <!-- ==================== 分頁二：白塔通訊終端 ==================== -->
     <section id="panelComm" class="hidden space-y-4">
-      <!-- 分類標題條 -->
-      <div id="commCategoryStrip" class="rounded-md px-4 py-2.5 border font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between">
-        <span id="commCategoryText">🚨 緊急任務派發 // MISSION DISPATCH</span>
-        <span id="commSignedBadge" class="text-[11px] px-2.5 py-0.5 rounded border border-amberHud/50 bg-amberHud/15 text-amberHud">待確認</span>
+
+      <!-- 無通訊時的空白待機卡 -->
+      <div id="commEmptyState" class="hud-panel p-6 sm:p-8 text-center space-y-3">
+        <div class="text-2xl opacity-70">📟</div>
+        <h2 class="font-mono text-sm sm:text-base font-bold text-slate-200 tracking-wider">NO ACTIVE TRANSMISSION // 目前無白塔派令</h2>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+          目前頻道處於安靜待機狀態。當劇情觸發白塔緊急任務、日常訓練或醫療部定期檢測時，複製對話底部的同步碼貼上，這裡就會自動解密顯示。
+        </p>
+        <div class="pt-2 flex flex-wrap justify-center gap-2">
+          <button type="button" id="emptyPasteCommBtn" class="py-2 px-4 rounded text-xs font-bold bg-[var(--accent)] text-obsidian cursor-pointer">
+            ⚡ 貼上同步碼接收訊號
+          </button>
+          <button type="button" id="emptyRefreshCommBtn" class="tac-btn py-2 px-4 rounded text-xs text-cyan-100 cursor-pointer">
+            📡 複製「刷新白塔頻道」指令
+          </button>
+        </div>
       </div>
 
-      <!-- 加密通訊文件主卡 -->
-      <div class="hud-panel p-4 sm:p-5 space-y-4">
-        <!-- 編號、等級、來源網格 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
-            <div class="text-[10px] font-mono text-slate-400">DISPATCH ID // 編號</div>
-            <div id="commId" class="font-mono text-sm font-bold text-[var(--accent)] mt-0.5">#WT-4092</div>
-          </div>
-          <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
-            <div class="text-[10px] font-mono text-slate-400">PRIORITY // 等級性質</div>
-            <div id="commLevel" class="font-mono text-sm font-bold text-white mt-0.5">A級</div>
-          </div>
-          <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
-            <div class="text-[10px] font-mono text-slate-400">SOURCE // 發訊來源</div>
-            <div id="commFrom" class="text-xs sm:text-sm font-medium text-slate-200 mt-0.5 truncate">白塔第三作戰調度室</div>
-          </div>
+      <!-- 有通訊時的完整派令卡 -->
+      <div id="commActiveContent" class="hidden space-y-4">
+        <div id="commCategoryStrip" class="rounded-md px-4 py-2.5 border font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between gap-2">
+          <span id="commCategoryText">🚨 緊急任務派發 // MISSION DISPATCH</span>
+          <span id="commSignedBadge" class="text-[11px] px-2.5 py-0.5 rounded border border-amberHud/50 bg-amberHud/15 text-amberHud shrink-0">待確認</span>
         </div>
 
-        <!-- 標題 -->
-        <div class="border-l-2 border-[var(--accent)] pl-3">
-          <div class="text-[10px] font-mono text-slate-400">SUBJECT // 通訊主旨</div>
-          <h2 id="commTitle" class="text-base sm:text-lg font-bold text-white mt-0.5">城西舊地鐵換乘站異常波動清場</h2>
-        </div>
+        <div class="hud-panel p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+              <div class="text-[10px] font-mono text-slate-400">DISPATCH ID // 編號</div>
+              <div id="commId" class="font-mono text-sm font-bold text-[var(--accent)] mt-0.5">--</div>
+            </div>
+            <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+              <div class="text-[10px] font-mono text-slate-400">PRIORITY // 等級性質</div>
+              <div id="commLevel" class="font-mono text-sm font-bold text-white mt-0.5">--</div>
+            </div>
+            <div class="rounded bg-obsidian/70 border border-white/10 px-3 py-2">
+              <div class="text-[10px] font-mono text-slate-400">SOURCE // 發訊來源</div>
+              <div id="commFrom" class="text-xs sm:text-sm font-medium text-slate-200 mt-0.5 truncate">--</div>
+            </div>
+          </div>
 
-        <!-- 可解密通訊訊息框 -->
-        <div class="rounded-md bg-obsidian/85 border border-[var(--accent-dim)] p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-mono text-[var(--accent)] flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] pulse-dot"></span>
-              DECRYPTED TRANSMISSION // 加密訊息內容
-            </span>
-            <button id="replayDecryptBtn" type="button" class="text-[11px] font-mono text-slate-300 hover:text-[var(--accent)] px-2 py-0.5 rounded border border-white/10 hover:border-[var(--accent-dim)] transition cursor-pointer">
-              ↻ 重播解密
+          <div class="border-l-2 border-[var(--accent)] pl-3">
+            <div class="text-[10px] font-mono text-slate-400">SUBJECT // 通訊主旨</div>
+            <h2 id="commTitle" class="text-base sm:text-lg font-bold text-white mt-0.5">--</h2>
+          </div>
+
+          <div class="rounded-md bg-obsidian/85 border border-[var(--accent-dim)] p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono text-[var(--accent)] flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] pulse-dot"></span>
+                DECRYPTED TRANSMISSION // 加密訊息內容
+              </span>
+              <button id="replayDecryptBtn" type="button" class="text-[11px] font-mono text-slate-300 hover:text-[var(--accent)] px-2 py-0.5 rounded border border-white/10 hover:border-[var(--accent-dim)] transition cursor-pointer">
+                ↻ 重播解密
+              </button>
+            </div>
+            <p id="commMsg" class="text-sm leading-relaxed text-slate-100 font-sans min-h-[3rem]"></p>
+          </div>
+
+          <div class="space-y-2.5 text-sm">
+            <div class="rounded bg-obsidian/65 border border-white/10 p-3">
+              <div class="text-[11px] font-mono text-slate-400 mb-1">LOCATION &amp; INTERFERENCE // 地點與環境干擾</div>
+              <div id="commLoc" class="text-slate-200 leading-relaxed">--</div>
+            </div>
+            <div class="rounded bg-obsidian/65 border border-white/10 p-3">
+              <div class="text-[11px] font-mono text-slate-400 mb-1">OBJECTIVE // 目標與內容</div>
+              <div id="commObj" class="text-slate-200 leading-relaxed">--</div>
+            </div>
+            <div class="rounded bg-obsidian/65 border border-white/10 p-3">
+              <div class="text-[11px] font-mono text-slate-400 mb-1">GEAR &amp; TACTICAL NOTE // 配發與備註</div>
+              <div id="commNote" class="text-slate-200 leading-relaxed">--</div>
+            </div>
+          </div>
+
+          <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="btnSignCopy" type="button" class="py-2.5 px-3 rounded font-medium text-xs sm:text-sm bg-[var(--accent)] text-obsidian font-bold shadow-[0_0_16px_var(--accent-glow)] hover:brightness-110 transition cursor-pointer">
+              ✓ 簽收並複製回覆
+            </button>
+            <button id="btnDelayCopy" type="button" class="tac-btn py-2.5 px-3 rounded font-medium text-xs sm:text-sm text-cyan-100 cursor-pointer">
+              ⏳ 申請延後 / 報備狀態
+            </button>
+            <button id="btnRefreshComm" type="button" class="tac-btn py-2.5 px-3 rounded font-medium text-xs sm:text-sm text-cyan-100 cursor-pointer">
+              📡 刷新白塔頻道
             </button>
           </div>
-          <p id="commMsg" class="text-sm leading-relaxed text-slate-100 font-sans min-h-[3.5rem]"></p>
-        </div>
-
-        <!-- 結構化戰術資訊區塊 -->
-        <div class="space-y-2.5 text-sm">
-          <div class="rounded bg-obsidian/65 border border-white/10 p-3">
-            <div class="text-[11px] font-mono text-slate-400 mb-1">LOCATION &amp; INTERFERENCE // 地點與環境干擾</div>
-            <div id="commLoc" class="text-slate-200 leading-relaxed"></div>
-          </div>
-          <div class="rounded bg-obsidian/65 border border-white/10 p-3">
-            <div class="text-[11px] font-mono text-slate-400 mb-1">OBJECTIVE // 目標與內容</div>
-            <div id="commObj" class="text-slate-200 leading-relaxed"></div>
-          </div>
-          <div class="rounded bg-obsidian/65 border border-white/10 p-3">
-            <div class="text-[11px] font-mono text-slate-400 mb-1">GEAR &amp; TACTICAL NOTE // 配發與備註</div>
-            <div id="commNote" class="text-slate-200 leading-relaxed"></div>
-          </div>
-        </div>
-
-        <!-- 互動回覆與複製按鈕列 -->
-        <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button id="btnSignCopy" type="button" class="py-2.5 px-3 rounded font-medium text-xs sm:text-sm bg-[var(--accent)] text-obsidian font-bold shadow-[0_0_16px_var(--accent-glow)] hover:brightness-110 transition cursor-pointer">
-            ✓ 簽收並複製回覆
-          </button>
-          <button id="btnDelayCopy" type="button" class="tac-btn py-2.5 px-3 rounded font-medium text-xs sm:text-sm text-cyan-100 cursor-pointer">
-            ⏳ 申請延後 / 報備狀態
-          </button>
-          <button id="btnRefreshComm" type="button" class="tac-btn py-2.5 px-3 rounded font-medium text-xs sm:text-sm text-cyan-100 cursor-pointer">
-            📡 刷新白塔頻道
-          </button>
         </div>
       </div>
     </section>
 
-    <!-- 頁尾識別 -->
     <footer class="text-center font-mono text-[10px] text-slate-500 pt-1 pb-4 tracking-widest">
-      WHITE TOWER TACTICAL OS v3.4 // SENTINEL-GUIDE LINK TERMINAL
+      WHITE TOWER TACTICAL OS v4.0 // DYNAMIC STANDBY &amp; SYNC TERMINAL
     </footer>
   </main>
 
-  <!-- 科幻風格 Toast 提示訊息 -->
+  <!-- Toast 提示 -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
     <div class="px-4 py-2.5 rounded-md bg-obsidian/95 border border-[var(--accent)] text-cyan-100 font-mono text-xs shadow-[0_0_20px_var(--accent-glow)] flex items-center gap-2 whitespace-nowrap">
       <span class="text-greenHud font-bold">✓</span>
-      <span id="toastText">指令已複製，可直接貼回劇情對話</span>
+      <span id="toastText">已同步最新劇情數值</span>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. 預設資料與狀態管理
+    // 1. 空白初始狀態與 LocalStorage 記憶管理
     // =========================================================================
-    const DEFAULT_STATE = {
-      a: "霽初",
-      ar: "S級嚮導",
-      as: 92,
-      ae: 95,
-      ah: 72,
-      at: 36.4,
-      ag: "海月水母：肩側緩慢浮游，觸鬚微亮",
-      b: "晏聿",
-      br: "S級哨兵",
-      bs: 71,
-      be: 31,
-      bh: 94,
-      bt: 37.2,
-      bg: "黑豹：半顯化，擅自伏於搭檔膝側討安撫",
-      sy: 68,
-      st: "未結合搭檔",
-      ct: "mission",
-      cid: "WT-4092",
-      clv: "A級",
-      cfr: "白塔第三作戰調度室",
-      ctl: "城西舊地鐵換乘站異常波動清場",
-      cmsg: "滋——收到請立刻回覆。城西舊地鐵換乘站剛測到異常高頻精神波動，上一組外勤哨兵已失聯十二分鐘，現場干擾極強，需要高契合度搭檔立刻接手清場。",
-      cloc: "城西廢棄地鐵四號線｜潮濕密閉＋高頻電流雜音＋中度精神汙染",
-      cobj: "進入地下二層定位並帶回失聯外勤小組，同時封鎖異常精神汙染源頭。",
-      cnote: "配發強效抑制劑 x2、降噪耳塞 x1；出發前建議執行三分鐘表層疏導，全程保持十公尺內精神連結。",
-      tab: "monitor"
-    };
+    const STORAGE_CURRENT_KEY = "wt_terminal_current_v4";
+    const STORAGE_PROFILES_KEY = "wt_terminal_profiles_v4";
 
-    let state = { ...DEFAULT_STATE };
-    let commSigned = false;
+    function createEmptyState() {
+      return {
+        initialized: false,
+        hasComm: false,
+        commSigned: false,
+        a: "",
+        ar: "",
+        as: null,
+        ae: null,
+        ah: null,
+        at: null,
+        ag: "",
+        b: "",
+        br: "",
+        bs: null,
+        be: null,
+        bh: null,
+        bt: null,
+        bg: "",
+        sy: null,
+        st: "",
+        ct: "",
+        cid: "",
+        clv: "",
+        cfr: "",
+        ctl: "",
+        cmsg: "",
+        cloc: "",
+        cobj: "",
+        cnote: "",
+        tab: "monitor"
+      };
+    }
+
+    let state = createEmptyState();
     let decryptTimer = null;
     let toastTimer = null;
 
-    // 判斷是否為哨兵角色
     function isSentinelRole(roleStr) {
       return /哨兵|sentinel/i.test(String(roleStr || ""));
     }
 
-    // 數值區間限制
     function clamp(num, min, max) {
       const n = Number(num);
-      if (Number.isNaN(n)) return min;
+      if (Number.isNaN(n)) return null;
       return Math.min(max, Math.max(min, n));
     }
 
-    // 解析網址參數並將底線轉為空白
-    function parseUrlParams() {
-      const params = new URLSearchParams(window.location.search);
-      const keys = Object.keys(DEFAULT_STATE);
-      let hasAnyParam = false;
-
-      keys.forEach((key) => {
-        if (params.has(key)) {
-          hasAnyParam = true;
-          const raw = params.get(key);
-          if (["as", "ae", "ah", "bs", "be", "bh", "sy"].includes(key)) {
-            state[key] = clamp(parseFloat(raw), 0, key.endsWith("h") ? 220 : 100);
-          } else if (["at", "bt"].includes(key)) {
-            state[key] = clamp(parseFloat(raw), 34.0, 42.0).toFixed(1);
-          } else {
-            state[key] = String(raw).replace(/_/g, " ");
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CURRENT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = { ...createEmptyState(), ...parsed };
           }
         }
-      });
+      } catch (e) {}
+    }
 
-      if (hasAnyParam) {
-        document.getElementById("liveSyncBadge").classList.remove("hidden");
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify(state));
+        if (state.initialized && (state.a || state.b)) {
+          const profiles = getSavedProfiles();
+          const key = `${state.a || "UnitA"}_${state.b || "UnitB"}`;
+          profiles[key] = { ...state, updatedAt: Date.now() };
+          localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(profiles));
+        }
+      } catch (e) {}
+      renderSavedProfiles();
+    }
+
+    function getSavedProfiles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PROFILES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
       }
     }
 
     // =========================================================================
-    // 2. 預警狀態計算與 UI 渲染
+    // 2. 萬用解析引擎：同時支援 URL 參數、Hash、同步碼文字與 JSON
+    // =========================================================================
+    const KEY_ALIASES = {
+      a: "a", namea: "a", guide: "a", 嚮導: "a", 角色a: "a",
+      ar: "ar", rolea: "ar", 嚮導身分: "ar", 身分a: "ar",
+      as: "as", staba: "as", 嚮導穩定度: "as", 穩定度a: "as",
+      ae: "ae", energya: "ae", 精神力: "ae", 嚮導精神力: "ae",
+      ah: "ah", hra: "ah", 嚮導心率: "ah", 心率a: "ah",
+      at: "at", tempa: "at", 嚮導體溫: "at", 體溫a: "at",
+      ag: "ag", spirita: "ag", 嚮導精神體: "ag", 精神體a: "ag",
+      b: "b", nameb: "b", sentinel: "b", 哨兵: "b", 角色b: "b",
+      br: "br", roleb: "br", 哨兵身分: "br", 身分b: "br",
+      bs: "bs", stabb: "bs", 哨兵穩定度: "bs", 穩定度b: "bs",
+      be: "be", frenzy: "be", 狂躁度: "be", 哨兵狂躁度: "be",
+      bh: "bh", hrb: "bh", 哨兵心率: "bh", 心率b: "bh",
+      bt: "bt", tempb: "bt", 哨兵體溫: "bt", 體溫b: "bt",
+      bg: "bg", spiritb: "bg", 哨兵精神體: "bg", 精神體b: "bg",
+      sy: "sy", sync: "sy", 同步率: "sy", 連結同步率: "sy",
+      st: "st", bond: "st", 結合狀態: "st", 連結狀態: "st",
+      ct: "ct", type: "ct", 通訊類型: "ct",
+      cid: "cid", id: "cid", 編號: "cid", 任務編號: "cid",
+      clv: "clv", level: "clv", 等級: "clv",
+      cfr: "cfr", from: "cfr", 發訊來源: "cfr", 來源: "cfr",
+      ctl: "ctl", title: "ctl", 主旨: "ctl", 標題: "ctl",
+      cmsg: "cmsg", msg: "cmsg", 通訊內容: "cmsg", 訊息: "cmsg",
+      cloc: "cloc", loc: "cloc", 地點: "cloc",
+      cobj: "cobj", obj: "cobj", 目標: "cobj",
+      cnote: "cnote", note: "cnote", 備註: "cnote", 配發: "cnote",
+      tab: "tab"
+    };
+
+    const NUM_KEYS = ["as", "ae", "ah", "bs", "be", "bh", "sy"];
+    const TEMP_KEYS = ["at", "bt"];
+    const COMM_KEYS = ["ct", "cid", "clv", "cfr", "ctl", "cmsg", "cloc", "cobj", "cnote"];
+
+    function normalizeKey(k) {
+      const cleaned = String(k || "").trim().toLowerCase().replace(/[\s\-_]/g, "");
+      return KEY_ALIASES[cleaned] || null;
+    }
+
+    function applyIncomingObject(obj) {
+      let updatedCount = 0;
+      let commUpdated = false;
+      let bioUpdated = false;
+
+      Object.entries(obj).forEach(([rawKey, rawVal]) => {
+        const key = normalizeKey(rawKey);
+        if (!key) return;
+        if (rawVal === undefined || rawVal === null) return;
+        const valStr = String(rawVal).trim();
+        if (valStr === "" || valStr === "--") return;
+
+        if (NUM_KEYS.includes(key)) {
+          const numMatch = valStr.match(/-?\d+(\.\d+)?/);
+          if (numMatch) {
+            const clamped = clamp(parseFloat(numMatch[0]), 0, key.endsWith("h") ? 220 : 100);
+            if (clamped !== null) {
+              state[key] = Math.round(clamped);
+              updatedCount++;
+              bioUpdated = true;
+            }
+          }
+        } else if (TEMP_KEYS.includes(key)) {
+          const numMatch = valStr.match(/-?\d+(\.\d+)?/);
+          if (numMatch) {
+            const clamped = clamp(parseFloat(numMatch[0]), 34.0, 42.0);
+            if (clamped !== null) {
+              state[key] = Number(clamped.toFixed(1));
+              updatedCount++;
+              bioUpdated = true;
+            }
+          }
+        } else {
+          const cleanText = valStr.replace(/_/g, " ");
+          if (key === "ct") {
+            if (/train|訓練/i.test(cleanText)) state.ct = "training";
+            else if (/check|檢測|醫療|體檢/i.test(cleanText)) state.ct = "checkup";
+            else if (/none|無|清空/i.test(cleanText)) {
+              state.hasComm = false;
+              state.ct = "";
+              updatedCount++;
+              return;
+            } else state.ct = "mission";
+          } else {
+            state[key] = cleanText;
+          }
+          updatedCount++;
+          if (COMM_KEYS.includes(key)) commUpdated = true;
+          else if (key !== "tab") bioUpdated = true;
+        }
+      });
+
+      if (bioUpdated || state.a || state.b) {
+        state.initialized = true;
+        if (state.as === null) state.as = 90;
+        if (state.ae === null) state.ae = 95;
+        if (state.ah === null) state.ah = 72;
+        if (state.at === null) state.at = 36.5;
+        if (state.bs === null) state.bs = 85;
+        if (state.be === null) state.be = 15;
+        if (state.bh === null) state.bh = 76;
+        if (state.bt === null) state.bt = 36.6;
+        if (state.sy === null) state.sy = 50;
+      }
+
+      if (commUpdated && (state.ctl || state.cmsg || state.cid)) {
+        state.hasComm = true;
+        state.commSigned = false;
+        if (!state.ct) state.ct = "mission";
+      }
+
+      if (updatedCount > 0) {
+        persistState();
+      }
+      return { updatedCount, commUpdated, bioUpdated };
+    }
+
+    function parseQueryStringToObj(queryStr) {
+      const obj = {};
+      const params = new URLSearchParams(queryStr);
+      for (const [k, v] of params.entries()) {
+        obj[k] = v;
+      }
+      return obj;
+    }
+
+    function parseSyncText(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return null;
+
+      if (text.startsWith("{") && text.endsWith("}")) {
+        try {
+          return JSON.parse(text);
+        } catch (e) {}
+      }
+
+      const urlMatch = text.match(/https?:\/\/[^\s)\]]+/i);
+      if (urlMatch) {
+        try {
+          const u = new URL(urlMatch[0]);
+          const qObj = parseQueryStringToObj(u.search);
+          const hObj = u.hash && u.hash.includes("=") ? parseQueryStringToObj(u.hash.replace(/^#/, "")) : {};
+          const merged = { ...qObj, ...hObj };
+          if (Object.keys(merged).length > 0) return merged;
+        } catch (e) {
+          const qIdx = urlMatch[0].indexOf("?");
+          if (qIdx !== -1) return parseQueryStringToObj(urlMatch[0].slice(qIdx + 1));
+        }
+      }
+
+      if (text.includes("&") && text.includes("=") && !text.includes("|") && !text.includes("\n")) {
+        return parseQueryStringToObj(text.replace(/^[?#]/, ""));
+      }
+
+      const cleaned = text
+        .replace(/\[\/?WT_SYNC\]/gi, "")
+        .replace(/```[a-z]*\n?/gi, "")
+        .replace(/```/g, "");
+
+      const segments = cleaned.split(/\r?\n|\||｜|;/).map(s => s.trim()).filter(Boolean);
+      const result = {};
+      segments.forEach((seg) => {
+        const m = seg.match(/^([^=：:]+)\s*[=：:]\s*(.+)$/);
+        if (m) {
+          result[m[1].trim()] = m[2].trim();
+        }
+      });
+
+      return Object.keys(result).length > 0 ? result : null;
+    }
+
+    function parseUrlOnLoad() {
+      const merged = {};
+      if (window.location.search) {
+        Object.assign(merged, parseQueryStringToObj(window.location.search));
+      }
+      if (window.location.hash && window.location.hash.includes("=")) {
+        Object.assign(merged, parseQueryStringToObj(window.location.hash.replace(/^#/, "")));
+      }
+      if (Object.keys(merged).length > 0) {
+        return applyIncomingObject(merged);
+      }
+      return { updatedCount: 0 };
+    }
+
+    // =========================================================================
+    // 3. UI 渲染（空白待機態 vs 已連線動態態）
     // =========================================================================
     function getUnitSeverity(stab, energyVal, isSentinel) {
+      if (stab === null || energyVal === null) return "standby";
       if (stab < 50 || (isSentinel && energyVal >= 70)) return "danger";
       if (stab < 75 || (isSentinel && energyVal >= 50) || (!isSentinel && energyVal < 35)) return "caution";
       return "normal";
     }
 
     function applyBarStyle(el, severity) {
-      el.classList.remove("bg-greenHud", "bg-cyanHud", "bg-amberHud", "bg-crimsonHud");
+      el.classList.remove("bg-greenHud", "bg-cyanHud", "bg-amberHud", "bg-crimsonHud", "bg-slate-600");
       if (severity === "danger") el.classList.add("bg-crimsonHud");
       else if (severity === "caution") el.classList.add("bg-amberHud");
+      else if (severity === "standby") el.classList.add("bg-slate-600");
       else el.classList.add("bg-cyanHud");
     }
 
@@ -703,20 +965,72 @@
       } else if (severity === "caution") {
         el.textContent = "🟡 注意";
         el.className = "text-xs font-mono px-2 py-0.5 rounded border border-amberHud/60 bg-amberHud/15 text-amberHud";
-      } else {
+      } else if (severity === "normal") {
         el.textContent = "🟢 正常";
         el.className = "text-xs font-mono px-2 py-0.5 rounded border border-greenHud/50 bg-greenHud/15 text-greenHud";
+      } else {
+        el.textContent = "⚪ 待機";
+        el.className = "text-xs font-mono px-2 py-0.5 rounded border border-white/15 bg-white/5 text-slate-400";
       }
     }
 
     function renderMonitor() {
+      const isInit = state.initialized;
+
+      document.getElementById("standbyBanner").classList.toggle("hidden", isInit);
+      document.getElementById("liveSyncBadge").classList.toggle("hidden", !isInit);
+      document.getElementById("waveLegend").classList.toggle("hidden", !isInit);
+      document.getElementById("waveStandbyOverlay").classList.toggle("hidden", isInit);
+      document.getElementById("waveRateLabel").textContent = isInit ? "LIVE 60Hz" : "STANDBY";
+
+      const sigDot = document.getElementById("signalDot");
+      const sigText = document.getElementById("signalText");
+      if (isInit) {
+        sigDot.className = "w-1.5 h-1.5 rounded-full bg-greenHud pulse-dot";
+        sigText.textContent = "SIGNAL: ENCRYPTED";
+      } else {
+        sigDot.className = "w-1.5 h-1.5 rounded-full bg-slate-500";
+        sigText.textContent = "SIGNAL: STANDBY";
+      }
+
+      if (!isInit) {
+        document.body.classList.remove("red-alert");
+        document.getElementById("criticalBanner").classList.add("hidden");
+        document.getElementById("waveAlertTag").classList.add("hidden");
+
+        const pill = document.getElementById("overallStatusPill");
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>STANDBY</span>`;
+        pill.className = "px-2.5 py-1 rounded text-xs font-mono font-semibold border border-white/15 bg-white/5 text-slate-300 flex items-center gap-1.5";
+
+        document.getElementById("bondStatusBadge").textContent = "未連線";
+        document.getElementById("syncRateValue").textContent = "--%";
+        document.getElementById("syncRateBar").style.width = "0%";
+
+        ["A", "B"].forEach((u) => {
+          document.getElementById(`name${u}`).textContent = "-- 未登錄 --";
+          document.getElementById(`name${u}`).className = "text-lg font-bold text-slate-400 tracking-wide";
+          document.getElementById(`role${u}`).textContent = "待建檔";
+          document.getElementById(`role${u}`).className = "text-[11px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400";
+          document.getElementById(`stabVal${u}`).textContent = "--%";
+          document.getElementById(`stabBar${u}`).style.width = "0%";
+          document.getElementById(`energyVal${u}`).textContent = "--%";
+          document.getElementById(`energyBar${u}`).style.width = "0%";
+          document.getElementById(`hrVal${u}`).textContent = "--";
+          document.getElementById(`tempVal${u}`).textContent = "--.-";
+          document.getElementById(`spirit${u}`).textContent = "等待角色卡建檔...";
+          document.getElementById(`spirit${u}`).className = "text-slate-500";
+          document.getElementById(`spiritDot${u}`).className = "w-2 h-2 rounded-full bg-slate-600 mt-1.5 shrink-0";
+          applyLedStyle(document.getElementById(`statusLed${u}`), "standby");
+        });
+        return;
+      }
+
       const aIsSent = isSentinelRole(state.ar);
       const bIsSent = isSentinelRole(state.br);
 
       const sevA = getUnitSeverity(state.as, state.ae, aIsSent);
       const sevB = getUnitSeverity(state.bs, state.be, bIsSent);
 
-      // 判定整體狀態與紅區預警
       const isRedAlert = sevA === "danger" || sevB === "danger";
       const isCaution = !isRedAlert && (sevA === "caution" || sevB === "caution");
 
@@ -724,7 +1038,6 @@
       document.getElementById("criticalBanner").classList.toggle("hidden", !isRedAlert);
       document.getElementById("waveAlertTag").classList.toggle("hidden", !isRedAlert);
 
-      // 頂部總狀態膠囊
       const pill = document.getElementById("overallStatusPill");
       if (isRedAlert) {
         pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-crimsonHud blink-alert"></span><span>RED ALERT</span>`;
@@ -737,123 +1050,173 @@
         pill.className = "px-2.5 py-1 rounded text-xs font-mono font-semibold border border-greenHud/50 bg-greenHud/15 text-greenHud flex items-center gap-1.5";
       }
 
-      // 連結同步率
-      document.getElementById("bondStatusBadge").textContent = state.st;
-      document.getElementById("syncRateValue").textContent = `${state.sy}%`;
+      document.getElementById("bondStatusBadge").textContent = state.st || "未結合搭檔";
+      document.getElementById("syncRateValue").textContent = state.sy !== null ? `${state.sy}%` : "--%";
+      document.getElementById("syncRateValue").className = "font-mono font-bold text-sm text-[var(--accent)]";
       const syncBar = document.getElementById("syncRateBar");
-      syncBar.style.width = `${state.sy}%`;
+      syncBar.style.width = `${state.sy || 0}%`;
       syncBar.className = `bar-fill rounded-full ${isRedAlert ? "bg-crimsonHud" : "bg-cyanHud"}`;
 
-      // 角色 A 渲染
-      document.getElementById("nameA").textContent = state.a;
-      document.getElementById("roleA").textContent = state.ar;
+      const sentName = bIsSent ? state.b : (aIsSent ? state.a : state.b);
+      const guideName = bIsSent ? state.a : (aIsSent ? state.b : state.a);
+      document.getElementById("legendSentinelLabel").textContent = `${sentName || "哨兵"} 神經脈衝波`;
+      document.getElementById("legendGuideLabel").textContent = `${guideName || "嚮導"} 精神共鳴波`;
+
+      document.getElementById("nameA").textContent = state.a || "未命名角色A";
+      document.getElementById("nameA").className = "text-lg font-bold text-white tracking-wide";
+      document.getElementById("roleA").textContent = state.ar || "嚮導";
+      document.getElementById("roleA").className = "text-[11px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/40 text-cyanHud";
       document.getElementById("stabValA").textContent = `${state.as}%`;
+      document.getElementById("stabValA").className = "font-mono font-bold text-white";
       document.getElementById("stabBarA").style.width = `${state.as}%`;
       applyBarStyle(document.getElementById("stabBarA"), state.as < 50 ? "danger" : state.as < 75 ? "caution" : "normal");
 
       document.getElementById("energyLabelA").textContent = aIsSent ? "狂躁度" : "精神力餘量";
       document.getElementById("energyValA").textContent = `${state.ae}%`;
+      document.getElementById("energyValA").className = "font-mono font-bold text-white";
       document.getElementById("energyBarA").style.width = `${state.ae}%`;
       const eSevA = aIsSent ? (state.ae >= 70 ? "danger" : state.ae >= 50 ? "caution" : "normal") : (state.ae < 25 ? "danger" : state.ae < 45 ? "caution" : "normal");
       applyBarStyle(document.getElementById("energyBarA"), eSevA);
 
       document.getElementById("hrValA").textContent = state.ah;
       document.getElementById("tempValA").textContent = Number(state.at).toFixed(1);
-      document.getElementById("spiritA").textContent = state.ag;
+      document.getElementById("spiritA").textContent = state.ag || "（尚未顯化）";
+      document.getElementById("spiritA").className = "text-slate-200";
+      document.getElementById("spiritDotA").className = `w-2 h-2 rounded-full mt-1.5 shrink-0 pulse-dot ${sevA === "danger" ? "bg-crimsonHud" : sevA === "caution" ? "bg-amberHud" : "bg-cyanHud"}`;
       applyLedStyle(document.getElementById("statusLedA"), sevA);
 
-      // 角色 B 渲染
-      document.getElementById("nameB").textContent = state.b;
-      document.getElementById("roleB").textContent = state.br;
+      document.getElementById("nameB").textContent = state.b || "未命名角色B";
+      document.getElementById("nameB").className = "text-lg font-bold text-white tracking-wide";
+      document.getElementById("roleB").textContent = state.br || "哨兵";
+      document.getElementById("roleB").className = "text-[11px] font-mono px-2 py-0.5 rounded bg-cyanHud/15 border border-cyanHud/40 text-cyanHud";
       document.getElementById("stabValB").textContent = `${state.bs}%`;
+      document.getElementById("stabValB").className = "font-mono font-bold text-white";
       document.getElementById("stabBarB").style.width = `${state.bs}%`;
       applyBarStyle(document.getElementById("stabBarB"), state.bs < 50 ? "danger" : state.bs < 75 ? "caution" : "normal");
 
       document.getElementById("energyLabelB").textContent = bIsSent ? "狂躁度" : "精神力餘量";
       document.getElementById("energyValB").textContent = `${state.be}%`;
+      document.getElementById("energyValB").className = "font-mono font-bold text-white";
       document.getElementById("energyBarB").style.width = `${state.be}%`;
       const eSevB = bIsSent ? (state.be >= 70 ? "danger" : state.be >= 50 ? "caution" : "normal") : (state.be < 25 ? "danger" : state.be < 45 ? "caution" : "normal");
       applyBarStyle(document.getElementById("energyBarB"), eSevB);
 
       document.getElementById("hrValB").textContent = state.bh;
       document.getElementById("tempValB").textContent = Number(state.bt).toFixed(1);
-      document.getElementById("spiritB").textContent = state.bg;
+      document.getElementById("spiritB").textContent = state.bg || "（尚未顯化）";
+      document.getElementById("spiritB").className = "text-slate-200";
+      document.getElementById("spiritDotB").className = `w-2 h-2 rounded-full mt-1.5 shrink-0 pulse-dot ${sevB === "danger" ? "bg-crimsonHud" : sevB === "caution" ? "bg-amberHud" : "bg-cyanHud"}`;
       applyLedStyle(document.getElementById("statusLedB"), sevB);
 
-      // 更新波形圖例顏色
       const dot = document.getElementById("legendSentinelDot");
-      const spiritDotB = document.getElementById("spiritDotB");
-      dot.className = `w-2.5 h-1 rounded-full ${isRedAlert ? "bg-crimsonHud" : sevB === "caution" ? "bg-amberHud" : "bg-greenHud"}`;
-      spiritDotB.className = `w-2 h-2 rounded-full mt-1.5 shrink-0 pulse-dot ${sevB === "danger" ? "bg-crimsonHud" : sevB === "caution" ? "bg-amberHud" : "bg-cyanHud"}`;
+      const sentSev = bIsSent ? sevB : sevA;
+      dot.className = `w-2.5 h-1 rounded-full ${sentSev === "danger" ? "bg-crimsonHud" : sentSev === "caution" ? "bg-amberHud" : "bg-greenHud"}`;
+
+      document.getElementById("inNameA").value = state.a || "";
+      document.getElementById("inRoleA").value = state.ar || "";
+      document.getElementById("inSpiritA").value = state.ag || "";
+      document.getElementById("inNameB").value = state.b || "";
+      document.getElementById("inRoleB").value = state.br || "";
+      document.getElementById("inSpiritB").value = state.bg || "";
+      document.getElementById("inBond").value = state.st || "";
     }
 
-    // =========================================================================
-    // 3. 通訊終端渲染與解密特效
-    // =========================================================================
     function renderComm(playDecrypt = false) {
+      const hasComm = state.hasComm;
+      document.getElementById("commEmptyState").classList.toggle("hidden", hasComm);
+      document.getElementById("commActiveContent").classList.toggle("hidden", !hasComm);
+
+      const tabBadge = document.getElementById("commBadge");
+      if (!hasComm) {
+        tabBadge.classList.add("hidden");
+        return;
+      }
+      tabBadge.classList.remove("hidden");
+
       const strip = document.getElementById("commCategoryStrip");
       const catText = document.getElementById("commCategoryText");
 
       if (state.ct === "training") {
         catText.textContent = "🎯 日常訓練排程 // TACTICAL TRAINING";
-        strip.className = "rounded-md px-4 py-2.5 border border-cyanHud/50 bg-cyanHud/10 text-cyanHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between";
+        strip.className = "rounded-md px-4 py-2.5 border border-cyanHud/50 bg-cyanHud/10 text-cyanHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between gap-2";
       } else if (state.ct === "checkup") {
         catText.textContent = "🩺 定期檢測通知 // MEDICAL CHECKUP";
-        strip.className = "rounded-md px-4 py-2.5 border border-greenHud/50 bg-greenHud/10 text-greenHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between";
+        strip.className = "rounded-md px-4 py-2.5 border border-greenHud/50 bg-greenHud/10 text-greenHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between gap-2";
       } else {
         catText.textContent = "🚨 緊急任務派發 // MISSION DISPATCH";
-        strip.className = "rounded-md px-4 py-2.5 border border-amberHud/60 bg-amberHud/15 text-amberHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between";
+        strip.className = "rounded-md px-4 py-2.5 border border-amberHud/60 bg-amberHud/15 text-amberHud font-mono text-xs sm:text-sm font-bold tracking-wider flex items-center justify-between gap-2";
       }
 
-      document.getElementById("commId").textContent = state.cid.startsWith("#") ? state.cid : `#${state.cid}`;
-      document.getElementById("commLevel").textContent = state.clv;
-      document.getElementById("commFrom").textContent = state.cfr;
-      document.getElementById("commTitle").textContent = state.ctl;
-      document.getElementById("commLoc").textContent = state.cloc;
-      document.getElementById("commObj").textContent = state.cobj;
-      document.getElementById("commNote").textContent = state.cnote;
+      const cidText = state.cid ? (state.cid.startsWith("#") ? state.cid : `#${state.cid}`) : "#WT-PENDING";
+      document.getElementById("commId").textContent = cidText;
+      document.getElementById("commLevel").textContent = state.clv || "常規";
+      document.getElementById("commFrom").textContent = state.cfr || "白塔調度室";
+      document.getElementById("commTitle").textContent = state.ctl || "白塔加密通知";
+      document.getElementById("commLoc").textContent = state.cloc || "依現場指示";
+      document.getElementById("commObj").textContent = state.cobj || "依通訊內容執行";
+      document.getElementById("commNote").textContent = state.cnote || "保持精神連結穩定";
 
       updateSignedBadge();
 
-      if (playDecrypt) {
-        runDecryptAnimation(state.cmsg);
-      } else {
-        document.getElementById("commMsg").textContent = state.cmsg;
-      }
+      const msgText = state.cmsg || "（無附加通訊摘要）";
+      if (playDecrypt) runDecryptAnimation(msgText);
+      else document.getElementById("commMsg").textContent = msgText;
     }
 
     function updateSignedBadge() {
       const badge = document.getElementById("commSignedBadge");
       const tabBadge = document.getElementById("commBadge");
-      if (commSigned) {
+      if (state.commSigned) {
         badge.textContent = "已簽收 // 執行中";
-        badge.className = "text-[11px] px-2.5 py-0.5 rounded border border-greenHud/60 bg-greenHud/15 text-greenHud";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded border border-greenHud/60 bg-greenHud/15 text-greenHud shrink-0";
         tabBadge.textContent = "✓";
       } else {
         badge.textContent = "待確認";
-        badge.className = "text-[11px] px-2.5 py-0.5 rounded border border-amberHud/50 bg-amberHud/15 text-amberHud";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded border border-amberHud/50 bg-amberHud/15 text-amberHud shrink-0";
         tabBadge.textContent = "1";
       }
     }
 
-    // 科幻字元逐字解密動畫
+    function renderSavedProfiles() {
+      const profiles = getSavedProfiles();
+      const keys = Object.keys(profiles);
+      const wrap = document.getElementById("savedProfilesWrap");
+      const list = document.getElementById("savedProfilesList");
+      if (keys.length === 0) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      list.innerHTML = "";
+      keys.forEach((k) => {
+        const p = profiles[k];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tac-btn px-2.5 py-1 rounded text-[11px] font-mono text-cyan-100 cursor-pointer";
+        btn.textContent = `${p.a || "?"} × ${p.b || "?"}`;
+        btn.addEventListener("click", () => {
+          state = { ...createEmptyState(), ...p };
+          persistState();
+          renderMonitor();
+          renderComm(false);
+          showToast(`已切換至：${state.a} × ${state.b}`);
+        });
+        list.appendChild(btn);
+      });
+    }
+
     function runDecryptAnimation(targetText) {
       if (decryptTimer) clearInterval(decryptTimer);
       const el = document.getElementById("commMsg");
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*@";
       let revealIndex = 0;
       const step = Math.max(1, Math.ceil(targetText.length / 26));
-
       decryptTimer = setInterval(() => {
         let out = "";
         for (let i = 0; i < targetText.length; i++) {
-          if (i < revealIndex) {
-            out += targetText[i];
-          } else if (i < revealIndex + 6) {
-            out += chars[Math.floor(Math.random() * chars.length)];
-          } else {
-            out += "·";
-          }
+          if (i < revealIndex) out += targetText[i];
+          else if (i < revealIndex + 6) out += chars[Math.floor(Math.random() * chars.length)];
+          else out += "·";
         }
         el.textContent = out;
         revealIndex += step;
@@ -865,11 +1228,12 @@
     }
 
     // =========================================================================
-    // 4. HTML5 Canvas 60fps 雙動態波形繪製
+    // 4. 60fps 示波器畫布（待機掃描線 vs 雙人即時波形）
     // =========================================================================
     const canvas = document.getElementById("waveCanvas");
     const ctx = canvas.getContext("2d");
     let phase = 0;
+    let scanX = 0;
 
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -879,7 +1243,6 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    // 計算哨兵心電/神經脈衝形狀
     function sentinelPulse(t, jitter) {
       const cycle = t % 1;
       let y = 0;
@@ -902,8 +1265,7 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // 繪製示波器細格線
-      ctx.strokeStyle = "rgba(0, 229, 255, 0.08)";
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.07)";
       ctx.lineWidth = 1;
       for (let x = 0; x < w; x += 32) {
         ctx.beginPath();
@@ -918,18 +1280,40 @@
         ctx.stroke();
       }
 
-      // 取得哨兵與嚮導數據（若 B 為哨兵則用 B，否則優先檢查 A）
+      if (!state.initialized) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 229, 255, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.5);
+        ctx.lineTo(w, h * 0.5);
+        ctx.stroke();
+
+        scanX = (scanX + 2.2) % (w + 60);
+        const grad = ctx.createLinearGradient(scanX - 60, 0, scanX, 0);
+        grad.addColorStop(0, "rgba(0, 229, 255, 0)");
+        grad.addColorStop(1, "rgba(0, 229, 255, 0.85)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(Math.max(0, scanX - 60), h * 0.5);
+        ctx.lineTo(Math.min(w, scanX), h * 0.5);
+        ctx.stroke();
+        ctx.restore();
+        requestAnimationFrame(drawWaveforms);
+        return;
+      }
+
       const bIsSent = isSentinelRole(state.br);
       const aIsSent = isSentinelRole(state.ar);
-      const sentHR = bIsSent ? state.bh : (aIsSent ? state.ah : state.bh);
-      const sentFrenzy = bIsSent ? state.be : (aIsSent ? state.ae : state.be);
-      const sentStab = bIsSent ? state.bs : (aIsSent ? state.as : state.bs);
-      const guideStab = bIsSent ? state.as : state.bs;
+      const sentHR = (bIsSent ? state.bh : (aIsSent ? state.ah : state.bh)) || 75;
+      const sentFrenzy = (bIsSent ? state.be : (aIsSent ? state.ae : state.be)) || 15;
+      const sentStab = (bIsSent ? state.bs : (aIsSent ? state.as : state.bs)) || 85;
+      const guideStab = (bIsSent ? state.as : state.bs) || 90;
 
       const isDanger = sentStab < 50 || sentFrenzy >= 70;
       const isCaution = !isDanger && (sentStab < 75 || sentFrenzy >= 50);
 
-      // 1) 嚮導精神共鳴波 (平滑流體正弦波)
       const guideAmp = 14 + (guideStab / 100) * 14;
       ctx.save();
       ctx.beginPath();
@@ -947,8 +1331,7 @@
       ctx.stroke();
       ctx.restore();
 
-      // 2) 哨兵神經脈衝波 (心率越高頻率越快，狂躁越高越尖銳抖動)
-      const freqScale = clamp(sentHR / 72, 0.7, 2.3);
+      const freqScale = clamp(sentHR / 72, 0.7, 2.3) || 1;
       const jitter = isDanger ? 0.36 : isCaution ? 0.12 : 0.02;
       const sentAmp = isDanger ? 42 : isCaution ? 34 : 28;
       const sentColor = isDanger ? "#ff2a4b" : isCaution ? "#ffb020" : "#00ff9d";
@@ -973,7 +1356,7 @@
     }
 
     // =========================================================================
-    // 5. 剪貼簿複製與 Toast 提示 (相容 iFrame)
+    // 5. 剪貼簿工具與 Toast
     // =========================================================================
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -984,7 +1367,7 @@
       toastTimer = setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-3");
         toast.classList.remove("opacity-100", "translate-y-0");
-      }, 2400);
+      }, 2600);
     }
 
     async function copyToClipboard(text, successMsg = "指令已複製，可直接貼回劇情對話") {
@@ -994,9 +1377,7 @@
           showToast(successMsg);
           return;
         }
-      } catch (err) {
-        // 降級使用 execCommand
-      }
+      } catch (e) {}
       try {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -1008,13 +1389,13 @@
         document.execCommand("copy");
         document.body.removeChild(ta);
         showToast(successMsg);
-      } catch (err) {
+      } catch (e) {
         showToast("複製失敗，請手動選取文字");
       }
     }
 
     // =========================================================================
-    // 6. 分頁切換、模擬測試與互動事件綁定
+    // 6. 介面切換與事件綁定
     // =========================================================================
     function switchTab(tabName) {
       const isComm = tabName === "comm";
@@ -1025,115 +1406,143 @@
       document.getElementById("tabMonitorBtn").classList.toggle("text-slate-300", isComm);
       document.getElementById("tabCommBtn").classList.toggle("text-slate-300", !isComm);
 
-      if (isComm) {
-        renderComm(true);
-      } else {
-        setTimeout(resizeCanvas, 20);
+      if (isComm) renderComm(state.hasComm);
+      else setTimeout(resizeCanvas, 20);
+    }
+
+    function openSyncDrawer(subTab = "paste") {
+      document.getElementById("syncDrawer").classList.remove("hidden");
+      switchSyncSubTab(subTab);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchSyncSubTab(subTab) {
+      const isCard = subTab === "card";
+      document.getElementById("syncPanePaste").classList.toggle("hidden", isCard);
+      document.getElementById("syncPaneCard").classList.toggle("hidden", !isCard);
+      document.getElementById("syncSubPasteBtn").classList.toggle("active", !isCard);
+      document.getElementById("syncSubCardBtn").classList.toggle("active", isCard);
+      document.getElementById("syncSubPasteBtn").classList.toggle("text-slate-300", isCard);
+      document.getElementById("syncSubCardBtn").classList.toggle("text-slate-300", !isCard);
+    }
+
+    function executeTextSync(rawText) {
+      const parsed = parseSyncText(rawText);
+      if (!parsed) {
+        showToast("無法辨識同步格式，請確認有完整複製同步碼");
+        return false;
       }
+      const res = applyIncomingObject(parsed);
+      if (res.updatedCount === 0) {
+        showToast("未偵測到有效欄位，請檢查同步碼內容");
+        return false;
+      }
+      renderMonitor();
+      renderComm(res.commUpdated);
+      document.getElementById("syncDrawer").classList.add("hidden");
+      document.getElementById("syncInputArea").value = "";
+      if (res.commUpdated && !res.bioUpdated) switchTab("comm");
+      showToast(`已同步 ${res.updatedCount} 項劇情數據`);
+      return true;
     }
 
-    // 數位時鐘更新
     function updateClock() {
-      const now = new Date();
-      document.getElementById("clockDisplay").textContent = now.toTimeString().slice(0, 8);
+      document.getElementById("clockDisplay").textContent = new Date().toTimeString().slice(0, 8);
     }
 
-    // 綁定所有按鈕事件
     function bindEvents() {
       document.getElementById("tabMonitorBtn").addEventListener("click", () => switchTab("monitor"));
       document.getElementById("tabCommBtn").addEventListener("click", () => switchTab("comm"));
 
-      document.getElementById("toggleSimBtn").addEventListener("click", () => {
-        document.getElementById("simToolbar").classList.toggle("hidden");
+      document.getElementById("openSyncBtn").addEventListener("click", () => {
+        const drawer = document.getElementById("syncDrawer");
+        if (drawer.classList.contains("hidden")) openSyncDrawer("paste");
+        else drawer.classList.add("hidden");
       });
+      document.getElementById("closeSyncBtn").addEventListener("click", () => {
+        document.getElementById("syncDrawer").classList.add("hidden");
+      });
+      document.getElementById("syncSubPasteBtn").addEventListener("click", () => switchSyncSubTab("paste"));
+      document.getElementById("syncSubCardBtn").addEventListener("click", () => switchSyncSubTab("card"));
 
-      // 生醫模擬預設
-      document.querySelectorAll(".sim-bio-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const mode = btn.dataset.bio;
-          if (mode === "rain") {
-            Object.assign(state, {
-              as: 92, ae: 95, ah: 72, at: 36.4, ag: "海月水母：肩側緩慢浮游，觸鬚微亮",
-              bs: 71, be: 31, bh: 94, bt: 37.2, bg: "黑豹：半顯化，擅自伏於搭檔膝側討安撫",
-              sy: 68
-            });
-          } else if (mode === "overload") {
-            Object.assign(state, {
-              as: 78, ae: 62, ah: 88, at: 36.8, ag: "海月水母：傘蓋緊縮，觸鬚急促向搭檔延伸",
-              bs: 38, be: 79, bh: 136, bt: 38.3, bg: "黑豹：完全顯化，低伏警戒齜牙，毛髮炸起",
-              sy: 74
-            });
-          } else if (mode === "calm") {
-            Object.assign(state, {
-              as: 89, ae: 74, ah: 74, at: 36.5, ag: "海月水母：傘蓋舒展，與黑豹額頭輕觸",
-              bs: 94, be: 8, bh: 70, bt: 36.6, bg: "黑豹：安靜趴伏，喉間發出平穩呼嚕聲",
-              sy: 91
-            });
+      document.getElementById("standbyPasteBtn").addEventListener("click", () => openSyncDrawer("paste"));
+      document.getElementById("standbyCardBtn").addEventListener("click", () => openSyncDrawer("card"));
+      document.getElementById("emptyPasteCommBtn").addEventListener("click", () => openSyncDrawer("paste"));
+
+      document.getElementById("quickPasteSyncBtn").addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const clip = await navigator.clipboard.readText();
+            if (clip && clip.trim()) {
+              document.getElementById("syncInputArea").value = clip;
+              executeTextSync(clip);
+              return;
+            }
           }
-          renderMonitor();
-          showToast("已切換生醫模擬情境");
-        });
+        } catch (e) {}
+        showToast("瀏覽器限制自動讀取，請長按下方輸入框貼上後按「套用」");
+        document.getElementById("syncInputArea").focus();
       });
 
-      // 通訊模擬預設
-      document.querySelectorAll(".sim-comm-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const mode = btn.dataset.comm;
-          commSigned = false;
-          if (mode === "mission") {
-            Object.assign(state, {
-              ct: "mission", cid: "WT-4092", clv: "A級", cfr: "白塔第三作戰調度室",
-              ctl: "城西舊地鐵換乘站異常波動清場",
-              cmsg: "滋——收到請立刻回覆。城西舊地鐵換乘站剛測到異常高頻精神波動，上一組外勤哨兵已失聯十二分鐘，現場干擾極強，需要高契合度搭檔立刻接手清場。",
-              cloc: "城西廢棄地鐵四號線｜潮濕密閉＋高頻電流雜音＋中度精神汙染",
-              cobj: "進入地下二層定位並帶回失聯外勤小組，同時封鎖異常精神汙染源頭。",
-              cnote: "配發強效抑制劑 x2、降噪耳塞 x1；出發前建議執行三分鐘表層疏導，全程保持十公尺內精神連結。"
-            });
-          } else if (mode === "training") {
-            Object.assign(state, {
-              ct: "training", cid: "TR-108", clv: "常規演練", cfr: "白塔戰術訓練中心",
-              ctl: "五感抗干擾與雙人屏障協同演練",
-              cmsg: "今日無外勤緊急派發，請於 15:00 前往 B2 模擬訓練室報到。本次演練將逐步拉高白噪音與強光干擾，測試哨兵耐受極限與嚮導即時屏障覆蓋速度。",
-              cloc: "白塔 B2 戰術模擬室｜可調式高頻聲波＋閃光干擾環境",
-              cobj: "維持雙人連結同步率 75% 以上完成三階段抗干擾射擊與屏障防禦。",
-              cnote: "禁止攜帶實彈與強效抑制劑入場；演練結束後請於現場完成十五分鐘緩和疏導。"
-            });
-          } else if (mode === "checkup") {
-            Object.assign(state, {
-              ct: "checkup", cid: "MD-042", clv: "醫療通知", cfr: "白塔醫療與生醫監測部",
-              ctl: "月度精神圖景掃描與疏導紀錄補測提醒",
-              cmsg: "例行醫療通報：系統偵測哨兵已連續十四天未登記正式疏導紀錄，且近期聽覺過敏頻率上升。請搭檔於今晚 20:00 前至醫療部三號掃描室完成補測。",
-              cloc: "白塔醫療部三號精神圖景掃描室｜低噪音恆溫無干擾環境",
-              cobj: "進行雙人精神圖景穩定度掃描、抑制劑耐藥性評估與基礎疏導登記。",
-              cnote: "檢測前兩小時請勿攝取咖啡因或服用臨時鎮定劑；若哨兵抗拒掃描，需由嚮導陪同入場。"
-            });
-          }
-          switchTab("comm");
-          showToast("已切換白塔通訊範例");
-        });
+      document.getElementById("applyManualSyncBtn").addEventListener("click", () => {
+        const val = document.getElementById("syncInputArea").value;
+        executeTextSync(val);
       });
 
-      // 數值頁快捷複製按鈕
+      document.getElementById("saveCardBtn").addEventListener("click", () => {
+        const obj = {
+          a: document.getElementById("inNameA").value.trim(),
+          ar: document.getElementById("inRoleA").value.trim() || "嚮導",
+          ag: document.getElementById("inSpiritA").value.trim(),
+          b: document.getElementById("inNameB").value.trim(),
+          br: document.getElementById("inRoleB").value.trim() || "哨兵",
+          bg: document.getElementById("inSpiritB").value.trim(),
+          st: document.getElementById("inBond").value.trim() || "未結合搭檔"
+        };
+        if (!obj.a && !obj.b) {
+          showToast("請至少填寫一位角色名稱");
+          return;
+        }
+        applyIncomingObject(obj);
+        renderMonitor();
+        renderComm(false);
+        document.getElementById("syncDrawer").classList.add("hidden");
+        showToast("角色卡已建立並啟動終端連線");
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state = createEmptyState();
+        try { localStorage.removeItem(STORAGE_CURRENT_KEY); } catch (e) {}
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        renderMonitor();
+        renderComm(false);
+        switchTab("monitor");
+        showToast("終端已清空，回到空白待機狀態");
+      });
+
       document.getElementById("copyGuideBtn").addEventListener("click", () => {
-        copyToClipboard("（我透過個人終端確認了搭檔的數值波動，伸手輕觸對方開始進行表層精神疏導。）");
+        const target = state.b || "搭檔";
+        copyToClipboard(`（我透過個人終端確認了${target}的數值波動，伸手輕觸對方開始進行表層精神疏導。）`);
       });
       document.getElementById("copyInhibitorBtn").addEventListener("click", () => {
-        copyToClipboard("（我看見終端上的監控數值逼近警戒線，從隨身袋裡取出強效神經抑制劑準備使用。）");
+        copyToClipboard("（我看見個人終端上的監控數值逼近警戒線，從隨身袋裡取出強效神經抑制劑準備使用。）");
       });
       document.getElementById("copyCheckBtn").addEventListener("click", () => {
-        copyToClipboard("（我低頭瞄了一眼個人終端的雙人數值監控，確認彼此的穩定度、心率與連結同步率。）");
+        copyToClipboard("（我低頭瞄了一眼個人終端的雙人數值監控，確認彼此的精神穩定度、心率與連結同步率。）");
       });
 
-      // 通訊頁互動按鈕
       document.getElementById("replayDecryptBtn").addEventListener("click", () => {
-        runDecryptAnimation(state.cmsg);
+        if (state.cmsg) runDecryptAnimation(state.cmsg);
       });
 
       document.getElementById("btnSignCopy").addEventListener("click", () => {
-        commSigned = true;
+        state.commSigned = true;
+        persistState();
         updateSignedBadge();
         const typeLabel = state.ct === "training" ? "日常訓練" : state.ct === "checkup" ? "定期檢測" : "緊急任務";
-        const idClean = state.cid.startsWith("#") ? state.cid : `#${state.cid}`;
+        const idClean = state.cid ? (state.cid.startsWith("#") ? state.cid : `#${state.cid}`) : "";
         copyToClipboard(
           `（我在個人終端上點下簽收，正式確認接下${typeLabel} ${idClean}「${state.ctl}」，並準備與搭檔動身。）`,
           "已簽收並複製回覆指令"
@@ -1141,35 +1550,42 @@
       });
 
       document.getElementById("btnDelayCopy").addEventListener("click", () => {
-        const idClean = state.cid.startsWith("#") ? state.cid : `#${state.cid}`;
+        const idClean = state.cid ? (state.cid.startsWith("#") ? state.cid : `#${state.cid}`) : "本項通知";
         copyToClipboard(
-          `（我透過個人終端向白塔發送狀態報備：目前搭檔數值波動偏高，申請暫緩十分鐘處理 ${idClean}，先在原地完成初步疏導後再行報到。）`,
+          `（我透過個人終端向白塔發送狀態報備：目前搭檔數值波動偏高，申請暫緩處理 ${idClean}，先完成初步疏導後再行報到。）`,
           "已複製延後報備指令"
         );
       });
 
-      document.getElementById("btnRefreshComm").addEventListener("click", () => {
+      const refreshAction = () => {
         copyToClipboard(
           "（我手動刷新了個人終端的白塔加密頻道，查看是否派發了新的外勤任務、日常訓練排程或醫療部定期檢測通知。）",
           "已複製刷新頻道指令"
         );
-      });
+      };
+      document.getElementById("btnRefreshComm").addEventListener("click", refreshAction);
+      document.getElementById("emptyRefreshCommBtn").addEventListener("click", refreshAction);
     }
 
     // =========================================================================
-    // 7. 啟動初始化
+    // 7. 啟動流程
     // =========================================================================
     window.addEventListener("resize", resizeCanvas);
     window.onload = function () {
-      parseUrlParams();
+      loadSavedState();
+      const urlRes = parseUrlOnLoad();
       bindEvents();
       updateClock();
       setInterval(updateClock, 1000);
+      renderSavedProfiles();
       renderMonitor();
       renderComm(false);
       switchTab(state.tab === "comm" ? "comm" : "monitor");
       resizeCanvas();
       requestAnimationFrame(drawWaveforms);
+      if (urlRes.updatedCount > 0) {
+        showToast("已自動從網址同步最新劇情數據");
+      }
     };
   </script>
 </body>
